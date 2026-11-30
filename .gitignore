@@ -11,7 +11,6 @@ node_modules
 dist
 dist-ssr
 .output
-.vercel
 .vinxi
 .tanstack/**
 .nitro
@@ -31,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Android web bundle and Capacitor output
+build/
+android/local.properties

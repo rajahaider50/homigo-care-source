@@ -1,8 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { LangToggle } from "@/components/app/lang-toggle";
+import { SpeakerButton } from "@/components/app/speaker-button";
+import { WELCOMED_KEY } from "@/lib/welcome";
 import { HeartHandshake, Stethoscope, Syringe, ShieldCheck, ChevronRight } from "lucide-react";
 import { PrototypeTag, logoUrl } from "@/components/app/shell";
 import { meta } from "@/lib/meta";
 import { switchPro } from "@/lib/pro/store";
+import { ResetDemoButton } from "@/components/app/reset-demo";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -47,10 +52,19 @@ const panels = [
 ] as const;
 
 function Start() {
+  const nav = useNavigate();
+  // First visit on this device shows the splash and onboarding.
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(WELCOMED_KEY)) void nav({ to: "/welcome", replace: true });
+    } catch {
+      /* blocked storage */
+    }
+  }, [nav]);
   return (
     <div className="animate-screen min-h-screen">
       <header className="header-gradient pt-safe rounded-b-[32px] px-5 pb-10 text-primary-foreground">
-        <div className="flex items-center gap-3 pt-4">
+        <div className="flex items-center gap-3 pt-4 md:mx-auto md:max-w-3xl">
           <img
             src={logoUrl}
             alt="Homigo Care"
@@ -62,13 +76,19 @@ function Start() {
             </p>
             <p className="text-[13px] text-primary-foreground/75">Because care begins at home.</p>
           </div>
+          <div className="ms-auto flex gap-2">
+            <LangToggle />
+            <SpeakerButton />
+          </div>
         </div>
-        <h1 className="mt-8 text-[26px] font-semibold leading-tight">Who is using the app?</h1>
-        <p className="mt-1 text-[14px] text-primary-foreground/75">
-          Choose your panel. All panels share the same bookings, messages and updates.
-        </p>
+        <div className="md:mx-auto md:max-w-3xl">
+          <h1 className="mt-8 text-[26px] font-semibold leading-tight">Who is using the app?</h1>
+          <p className="mt-1 text-[14px] text-primary-foreground/75">
+            Choose your panel. All panels share the same bookings, messages and updates.
+          </p>
+        </div>
       </header>
-      <div className="space-y-3 px-4 pb-16 pt-5">
+      <div className="mx-auto space-y-3 px-4 pb-16 pt-5 md:grid md:max-w-3xl md:grid-cols-2 md:gap-4 md:space-y-0">
         {panels.map((p) => (
           <Link
             key={p.t}
@@ -86,13 +106,18 @@ function Start() {
             <ChevronRight className="h-5 w-5 text-muted-foreground" />
           </Link>
         ))}
-        <div className="flex justify-center pt-2">
-          <PrototypeTag />
+        <div className="space-y-3 md:col-span-2">
+          <div className="flex justify-center pt-2">
+            <PrototypeTag />
+          </div>
+          <p className="px-2 text-center text-[12px] text-muted-foreground">
+            Demo data is saved on this device. Real sign-in for each role comes with the online
+            version.
+          </p>
+          <div className="flex justify-center">
+            <ResetDemoButton />
+          </div>
         </div>
-        <p className="px-2 text-center text-[12px] text-muted-foreground">
-          Demo data is saved on this device. Real sign-in for each role comes with the online
-          version.
-        </p>
       </div>
     </div>
   );

@@ -28,6 +28,11 @@ import { PATIENT_ID } from "@/lib/pro/seed";
 import { canProvide } from "@/lib/pro/rules";
 import { availableSlots, createBooking, notice } from "@/lib/pro/platform";
 import { fmtDate } from "@/lib/pro/labels";
+import { CredentialCard } from "@/components/app/credential-card";
+import { useLang } from "@/lib/i18n";
+
+// Labs and pharmacy have their own order screens.
+const NON_VISIT = ["Laboratory", "Pharmacy"];
 
 export const Route = createFileRoute("/book")({
   head: () =>
@@ -35,6 +40,8 @@ export const Route = createFileRoute("/book")({
       "Book care",
       "Choose who needs care, the service, a verified professional and a real available time.",
     ),
+  validateSearch: (s: Record<string, unknown>): { pro?: string } =>
+    typeof s["pro"] === "string" ? { pro: s["pro"] } : {},
   component: Book,
 });
 
@@ -57,11 +64,16 @@ const dayIso = (o: number) => {
 function Book() {
   const { services, pros, requests, patients, ratings } = useProState();
   const me = patients.find((p) => p.id === PATIENT_ID)!;
-  const live = services.filter((s) => s.active);
+  const { pro: wanted } = Route.useSearch();
+  const { t } = useLang();
+  const live = services.filter((s) => s.active && !NON_VISIT.includes(s.category));
+  const wantedPro = pros.find((p) => p.id === wanted);
   const [person, setPerson] = useState(me.members[1] ?? me.name);
-  const [svcName, setSvc] = useState(live[0]?.name ?? "");
+  const [svcName, setSvc] = useState(
+    live.find((s) => wantedPro && canProvide(wantedPro, s.name))?.name ?? live[0]?.name ?? "",
+  );
   const [date, setDate] = useState(dayIso(1));
-  const [proId, setPro] = useState("");
+  const [proId, setPro] = useState(wanted ?? "");
   const [slot, setSlot] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const { msg, run } = useRun();
@@ -116,7 +128,7 @@ function Book() {
     <>
       <AppHeader title="Book care" subtitle={`For ${person}`} />
       <Screen>
-        <SectionTitle>Who is the care for?</SectionTitle>
+        <SectionTitle>{t("Who is the care for?")}</SectionTitle>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {me.members.map((p) => (
             <button
@@ -135,7 +147,7 @@ function Book() {
             </Link>
           }
         >
-          Service
+          {t("Service")}
         </SectionTitle>
         <div className="grid grid-cols-2 gap-3">
           {live.map((s) => {
@@ -165,7 +177,7 @@ function Book() {
             {cur.scope}
           </p>
         )}
-        <SectionTitle>Professional</SectionTitle>
+        <SectionTitle>{t("Professional")}</SectionTitle>
         {able.length === 0 && (
           <Card>
             <p className="text-[14px] text-muted-foreground">
@@ -174,31 +186,28 @@ function Book() {
           </Card>
         )}
         {able.map((p) => (
-          <button
+          <div
             key={p.id}
+            role="button"
+            tabIndex={0}
             onClick={() => {
               setPro(p.id);
               setSlot("");
             }}
-            className="block w-full text-left"
+            onKeyDown={(e) => e.key === "Enter" && setPro(p.id)}
+            className="block w-full cursor-pointer text-start"
           >
-            <Card
-              className={`flex items-center gap-3 ring-2 ${pro?.id === p.id ? "ring-primary" : "ring-transparent"}`}
-            >
-              <Avatar initials={p.initials} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold text-primary-deep">{p.name}</p>
-                <p className="flex items-center gap-1 text-[13px] text-muted-foreground">
-                  <Star className="h-3.5 w-3.5 fill-accent text-accent" /> {avg(p.id)} · {p.role}
-                </p>
-              </div>
-              <TierBadge tier="Verified" />
-            </Card>
-          </button>
+            <CredentialCard
+              p={p}
+              ratings={ratings}
+              requests={requests}
+              selected={pro?.id === p.id}
+            />
+          </div>
         ))}
         {pro && (
           <>
-            <SectionTitle>Date</SectionTitle>
+            <SectionTitle>{t("Date")}</SectionTitle>
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {days.map((d) => (
                 <button
@@ -213,7 +222,7 @@ function Book() {
                 </button>
               ))}
             </div>
-            <SectionTitle>Available times</SectionTitle>
+            <SectionTitle>{t("Available times")}</SectionTitle>
             {slots.length === 0 ? (
               <Card>
                 <p className="text-[14px] text-muted-foreground">
@@ -270,7 +279,7 @@ function Book() {
                   date,
                   start: slot,
                   proId: pro.id,
-                  area: "DHA Phase 5, Lahore",
+                  area: "House 12, Street 4, F-10/2, Islamabad",
                   today: dayIso(0),
                 });
                 return {

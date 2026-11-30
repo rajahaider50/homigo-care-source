@@ -5,6 +5,8 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+const capacitor = process.env["CAPACITOR_BUILD"] === "1";
+
 export default defineConfig(({ command }) => ({
   resolve: {
     dedupe: [
@@ -24,8 +26,9 @@ export default defineConfig(({ command }) => ({
         client: { files: ["**/server/**"], specifiers: ["server-only"] },
       },
       server: { entry: "server" },
+      ...(capacitor ? { spa: { enabled: true } } : {}),
     }),
     react(),
-    ...(command === "build" ? [nitro({ preset: "vercel" })] : []),
+    ...(command === "build" && !capacitor ? [nitro({ preset: "vercel" })] : []),
   ],
 }));

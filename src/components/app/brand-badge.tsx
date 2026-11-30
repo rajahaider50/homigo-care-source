@@ -42,11 +42,7 @@ export function BrandBadge() {
   return (
     <aside
       aria-label="Homigo Care website link"
-      className="fixed z-50 flex items-center gap-0.5 rounded-full border border-primary/10 bg-surface/95 p-1 shadow-float backdrop-blur-sm"
-      style={{
-        bottom: "calc(env(safe-area-inset-bottom, 0px) + 5.25rem)",
-        right: "max(12px, calc((100vw - 440px) / 2 + 12px))",
-      }}
+      className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] end-3 z-30 flex items-center gap-0.5 rounded-full border border-primary/10 bg-surface/95 p-1 shadow-float backdrop-blur-sm md:end-[max(12px,calc((100vw-760px)/2+12px))] lg:bottom-4 lg:end-4"
     >
       <a
         href={WEBSITE_URL}

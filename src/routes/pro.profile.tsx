@@ -12,7 +12,10 @@ import {
 import { Field, StatusMsg, Stars, inputCls, useRun } from "@/components/app/panels";
 import { meta } from "@/lib/meta";
 import { useProState, updatePro } from "@/lib/pro/store";
-import { verificationLabel } from "@/lib/pro/labels";
+import { verificationLabel, ROLE_FIELDS } from "@/lib/pro/labels";
+import { BadgeChip } from "@/components/app/credential-card";
+import { roleLabel } from "@/lib/pro/rules";
+import { Link } from "@tanstack/react-router";
 import { availabilityOf, notice, requestProfileUpdate, setAvailability } from "@/lib/pro/platform";
 
 export const Route = createFileRoute("/pro/profile")({
@@ -25,6 +28,8 @@ export const Route = createFileRoute("/pro/profile")({
 });
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const SCOPE: Record<string, string> = {
+  "Student Nurse":
+    "Supervised services only. You work under a registered nurse's supervision and are always shown to patients as Student Nurse (supervised).",
   "Hospital Companion Nurse":
     "You support an admitted patient at the bedside within hospital policy and the treating team's orders. You do not replace the treating team or change prescribed treatment.",
   "Hospital Navigator Nurse":
@@ -45,7 +50,7 @@ function ProProfile() {
   const v = verificationLabel[pro.verification];
   return (
     <>
-      <AppHeader title="My profile" subtitle={pro.role}>
+      <AppHeader title="My profile" subtitle={roleLabel(pro.role)}>
         <div className="mt-4 flex items-center gap-3">
           <Avatar initials={pro.initials} size={56} />
           <div>
@@ -72,6 +77,36 @@ function ProProfile() {
           changes outside it.
         </Card>
 
+        <SectionTitle>{roleLabel(pro.role)} profile</SectionTitle>
+        <Card className="space-y-2">
+          {pro.assessment.badge && <BadgeChip badge={pro.assessment.badge} />}
+          {ROLE_FIELDS[pro.role].map(([k, label]) => (
+            <p key={k} className="text-[14px]">
+              <span className="text-muted-foreground">{label}: </span>
+              {pro.roleDetails?.[k] || "—"}
+            </p>
+          ))}
+          {pro.affiliation && (
+            <p className="text-[14px]">
+              <span className="text-muted-foreground">Affiliation: </span>
+              {pro.affiliation.name}
+            </p>
+          )}
+          <div className="flex gap-4 pt-1">
+            <Link to="/upload" className="text-[13px] font-semibold text-primary">
+              Edit in Get verified
+            </Link>
+            {pro.verification === "approved" && (
+              <Link
+                to="/professional/$id"
+                params={{ id: pro.id }}
+                className="text-[13px] font-semibold text-primary"
+              >
+                See public profile
+              </Link>
+            )}
+          </div>
+        </Card>
         <SectionTitle>Profile details</SectionTitle>
         <Card className="space-y-3">
           <Field label="Specialization">

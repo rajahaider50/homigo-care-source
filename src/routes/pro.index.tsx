@@ -4,7 +4,7 @@ import { AppHeader, Avatar, Card, Screen, SectionTitle } from "@/components/app/
 import { meta } from "@/lib/meta";
 import { useProState, switchPro, resetDemo } from "@/lib/pro/store";
 import { verificationLabel } from "@/lib/pro/labels";
-import { stepState, incomingFor } from "@/lib/pro/rules";
+import { stepState, incomingFor, isDoctor } from "@/lib/pro/rules";
 import { NoticeList, SwitchPanel } from "@/components/app/panels";
 
 export const Route = createFileRoute("/pro/")({
@@ -30,7 +30,7 @@ function ProHome() {
   return (
     <>
       <AppHeader
-        title={pro.role === "Doctor" ? "Doctor panel" : "Nurse & professional panel"}
+        title={isDoctor(pro.role) ? "Doctor panel" : "Nurse & professional panel"}
         subtitle="HOMIGO CARE · Because care begins at home"
         back={false}
         right={<SwitchPanel />}

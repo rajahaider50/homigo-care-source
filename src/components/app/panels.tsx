@@ -9,6 +9,7 @@ import {
   ArrowLeftRight,
   MessageSquarePlus,
   Eye,
+  ChevronLeft,
 } from "lucide-react";
 import { Card, SectionTitle } from "@/components/app/shell";
 import { act, useProState } from "@/lib/pro/store";
@@ -165,7 +166,7 @@ export function Inbox({
     return (
       <div className="space-y-3">
         <button onClick={() => setOpen(null)} className="text-[14px] font-semibold text-primary">
-          ← All conversations
+          <ChevronLeft className="inline h-4 w-4 rtl:rotate-180" /> All conversations
         </button>
         <Card className="py-3">
           <p className="text-[15px] font-semibold text-primary-deep">
@@ -180,7 +181,7 @@ export function Inbox({
           {msgs.map((m) => (
             <div
               key={m.id}
-              className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${m.from === me.id ? "ml-auto bg-primary text-primary-foreground" : "bg-card shadow-card"}`}
+              className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${m.from === me.id ? "ms-auto bg-primary text-primary-foreground" : "bg-card shadow-card"}`}
             >
               <p className="text-[14px]">{m.text}</p>
               <p className="mt-0.5 text-[11px] opacity-70">

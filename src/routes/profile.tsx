@@ -1,103 +1,110 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Star, Clock, BadgeCheck, MessageCircle, Phone } from "lucide-react";
 import {
-  AppHeader,
-  Card,
-  PrimaryButton,
-  Screen,
-  SectionTitle,
-  TierBadge,
-} from "@/components/app/shell";
+  Droplet,
+  Phone,
+  TriangleAlert,
+  Pill,
+  HeartPulse,
+  ShieldAlert,
+  ChevronRight,
+  IdCard,
+} from "lucide-react";
+import { AppHeader, Avatar, Card, Screen, SectionTitle } from "@/components/app/shell";
 import { meta } from "@/lib/meta";
+import { useProState } from "@/lib/pro/store";
+import { PATIENT_ID } from "@/lib/pro/seed";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/profile")({
   head: () =>
     meta(
-      "Professional profile",
-      "Ratings, response time and verified credentials of your care professional.",
+      "My profile",
+      "Health ID, blood group, allergies, conditions, medicines and emergency contact for each family member.",
     ),
   component: Profile,
 });
 
-const checks = [
-  ["CNIC identity verified", "8 Oct"],
-  ["Nursing degree verified", "10 Oct"],
-  ["Council registration verified", "12 Oct"],
-  ["Hospital experience letter verified", "14 Oct"],
-  ["Clinical skills test passed", "16 Oct"],
-];
-
 function Profile() {
+  const { patients, records } = useProState();
+  const { t } = useLang();
+  const me = patients.find((p) => p.id === PATIENT_ID)!;
+  const mine = records.find((r) => r.member === me.name);
+  const rows = (r: (typeof records)[number]) =>
+    [
+      [Droplet, t("Blood group"), r.bloodGroup],
+      [ShieldAlert, t("Allergies"), r.allergies],
+      [HeartPulse, t("Conditions"), r.conditions],
+      [Pill, t("Current medications"), r.medications],
+      [Phone, t("Emergency contact"), r.emergencyContact],
+    ] as const;
   return (
     <>
-      <AppHeader title="Professional profile">
-        <div className="mt-5 flex items-center gap-4">
-          <div className="relative">
-            <div className="grid h-20 w-20 place-items-center rounded-3xl bg-surface font-display text-[26px] font-bold text-primary">
-              AR
-            </div>
-            <BadgeCheck className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full bg-surface fill-success text-surface" />
-          </div>
+      <AppHeader title="My profile" subtitle="Demo patient (fictional)">
+        <div className="mt-4 grid grid-cols-[56px_minmax(0,1fr)] items-center gap-3">
+          <Avatar initials="SK" size={56} />
           <div className="min-w-0">
-            <p className="text-[22px] font-semibold">Ayesha Raza</p>
-            <p className="text-[14px] text-primary-foreground/75">Registered Nurse · 8 yrs</p>
+            <p className="truncate text-[20px] font-semibold">{me.name}</p>
+            <p className="flex items-center gap-1 text-[13px] text-primary-foreground/80">
+              <IdCard className="h-4 w-4" /> {mine?.healthId ?? "—"} · {me.city}
+            </p>
           </div>
         </div>
       </AppHeader>
       <Screen>
-        <div className="grid grid-cols-3 gap-2">
-          <Card className="p-3 text-center">
-            <Star className="mx-auto h-5 w-5 fill-accent text-accent" />
-            <p className="mt-1 text-[18px] font-bold text-primary-deep">4.9</p>
-            <p className="text-[12px] text-muted-foreground">312 reviews</p>
-          </Card>
-          <Card className="p-3 text-center">
-            <Clock className="mx-auto h-5 w-5 text-primary" />
-            <p className="mt-1 text-[18px] font-bold text-primary-deep">8 min</p>
-            <p className="text-[12px] text-muted-foreground">Response</p>
-          </Card>
-          <Card className="grid place-items-center p-3">
-            <TierBadge tier="Gold" />
-          </Card>
-        </div>
-        <SectionTitle>Verification</SectionTitle>
-        <Card className="space-y-3.5">
-          {checks.map(([l, d]) => (
-            <div key={l} className="flex items-center gap-3">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-success-soft">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4 text-success"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                >
-                  <path
-                    d="M5 12l5 5 9-10"
-                    strokeDasharray="24"
-                    strokeDashoffset="24"
-                    style={{ animation: "dash .6s ease-out forwards" }}
-                  />
-                </svg>
-              </span>
-              <p className="text-[15px] text-foreground">
-                {l}, <span className="text-muted-foreground">{d}</span>
-              </p>
-            </div>
+        {records
+          .filter((r) => r.patientId === me.id)
+          .map((r) => (
+            <Card key={r.member} className="space-y-3">
+              <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                <Avatar
+                  initials={r.member
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 2)}
+                  tone={r.member === me.name ? "primary" : "accent"}
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-[16px] font-semibold text-primary-deep">{r.member}</p>
+                  <p className="text-[12px] text-muted-foreground">
+                    {r.relation ?? "Family"}
+                    {r.age !== undefined && ` · ${r.age} yrs`} · {r.healthId ?? "No Health ID"}
+                  </p>
+                </div>
+              </div>
+              {r.criticalAlert && (
+                <p className="flex items-center gap-2 rounded-xl bg-destructive-soft px-3 py-2 text-[13px] font-semibold text-destructive">
+                  <TriangleAlert className="h-4 w-4" /> {r.criticalAlert}
+                </p>
+              )}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {rows(r).map(([I, l, v]) => (
+                  <div key={l} className="flex gap-2">
+                    <I className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold text-muted-foreground">{l}</p>
+                      <p className="text-[14px] text-foreground">{v || "—"}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
           ))}
-        </Card>
-        <div className="grid grid-cols-2 gap-3">
-          <PrimaryButton tone="outline">
-            <MessageCircle className="h-5 w-5" /> Message
-          </PrimaryButton>
-          <PrimaryButton tone="outline">
-            <Phone className="h-5 w-5" /> Call
-          </PrimaryButton>
-        </div>
-        <Link to="/book">
-          <PrimaryButton>Book Ayesha</PrimaryButton>
-        </Link>
+        <SectionTitle>More</SectionTitle>
+        {(
+          [
+            ["/file", t("Health Passport")],
+            ["/reminders", t("Today's medicines")],
+            ["/orders", t("My orders")],
+          ] as const
+        ).map(([to, l]) => (
+          <Link key={to} to={to}>
+            <Card className="flex items-center gap-3">
+              <p className="flex-1 text-[15px] font-semibold text-primary-deep">{l}</p>
+              <ChevronRight className="h-5 w-5 text-muted-foreground rtl:rotate-180" />
+            </Card>
+          </Link>
+        ))}
       </Screen>
     </>
   );

@@ -18,22 +18,22 @@ platform-management dashboard.
 
 ## 2. Core objectives
 
--   Give approved professionals a clear place to manage their
-    professional presence on HOMIGO CARE.
--   Support credential submission and verification.
--   Let professionals manage service requests and availability.
--   Support clear communication and appointment coordination.
--   Require appropriate clinical/service documentation before a request
-    can be closed.
--   Provide professionals with only the patient information necessary
-    for the care they are assigned to provide.
+- Give approved professionals a clear place to manage their
+  professional presence on HOMIGO CARE.
+- Support credential submission and verification.
+- Let professionals manage service requests and availability.
+- Support clear communication and appointment coordination.
+- Require appropriate clinical/service documentation before a request
+  can be closed.
+- Provide professionals with only the patient information necessary
+  for the care they are assigned to provide.
 
 ## 3. Intended users
 
--   Nurses.
--   Doctors.
--   Other healthcare professionals or service providers supported by the
-    platform.
+- Nurses.
+- Doctors.
+- Other healthcare professionals or service providers supported by the
+  platform.
 
 The application should adapt available functions to the professional's
 role, approved status, service category, and permissions. Do not assume
@@ -73,13 +73,13 @@ the platform's credential and onboarding review.
 Approved professionals should have a profile containing relevant
 information such as:
 
--   Name and professional identity.
--   Qualifications.
--   Relevant experience.
--   Specialization.
--   Services offered.
--   Availability.
--   Professional verification status.
+- Name and professional identity.
+- Qualifications.
+- Relevant experience.
+- Specialization.
+- Services offered.
+- Availability.
+- Professional verification status.
 
 Allow professionals to submit or update profile information as permitted
 by the existing approval process. Changes to sensitive credential fields
@@ -127,12 +127,12 @@ The responsible doctor, nurse, or healthcare provider must submit the
 appropriate notes documenting the service provided. Depending on the
 service and professional's scope, notes may include:
 
--   Service delivered.
--   Relevant observations.
--   Care or procedures performed.
--   Relevant patient response or outcome.
--   Follow-up advice or instructions within the professional's scope.
--   Any concern that needs escalation to the responsible clinical team.
+- Service delivered.
+- Relevant observations.
+- Care or procedures performed.
+- Relevant patient response or outcome.
+- Follow-up advice or instructions within the professional's scope.
+- Any concern that needs escalation to the responsible clinical team.
 
 The exact fields should be appropriate to the service type and the
 professional's scope. Do not force every service to use an identical
@@ -140,20 +140,20 @@ clinical template if that would be inappropriate.
 
 ### Required workflow behavior
 
--   A request remains open/incomplete while required service notes are
-    missing.
--   The professional must be able to save and submit the required notes
-    through the relevant request.
--   The system must record which authorized professional submitted the
-    notes and when.
--   The system must prevent a request from being marked completed/closed
-    while required documentation is missing.
--   After valid submission, the request can move to the next completion
-    state according to the agreed application workflow.
--   If a note needs correction, use a traceable amendment process rather
-    than silently overwriting clinical history.
--   Preserve an appropriate audit trail for creation, submission, and
-    amendment of service notes.
+- A request remains open/incomplete while required service notes are
+  missing.
+- The professional must be able to save and submit the required notes
+  through the relevant request.
+- The system must record which authorized professional submitted the
+  notes and when.
+- The system must prevent a request from being marked completed/closed
+  while required documentation is missing.
+- After valid submission, the request can move to the next completion
+  state according to the agreed application workflow.
+- If a note needs correction, use a traceable amendment process rather
+  than silently overwriting clinical history.
+- Preserve an appropriate audit trail for creation, submission, and
+  amendment of service notes.
 
 Do not invent an extra patient-confirmation requirement for closure
 unless it already exists in the application or is separately approved by
@@ -171,15 +171,15 @@ access to unrelated patient information.
 
 Implement and enforce:
 
--   Role-based access control.
--   Purpose-based access tied to the assigned service or care
-    relationship.
--   Minimum-necessary access to patient records.
--   Appropriate patient consent and authorization.
--   Server-side/API authorization, not just hidden interface elements.
--   Access logs recording who accessed relevant information and when.
--   Controlled emergency access, if supported, with justification and
-    audit trail.
+- Role-based access control.
+- Purpose-based access tied to the assigned service or care
+  relationship.
+- Minimum-necessary access to patient records.
+- Appropriate patient consent and authorization.
+- Server-side/API authorization, not just hidden interface elements.
+- Access logs recording who accessed relevant information and when.
+- Controlled emergency access, if supported, with justification and
+  audit trail.
 
 Access should be restricted when a booking is rejected, cancelled,
 unassigned, or otherwise no longer provides a valid reason for access,
@@ -189,10 +189,10 @@ subject to legitimate record-retention and care obligations.
 
 Provide communication capabilities for relevant:
 
--   Booking questions.
--   Appointment coordination.
--   Care-related questions and professional guidance.
--   Follow-up coordination.
+- Booking questions.
+- Appointment coordination.
+- Care-related questions and professional guidance.
+- Follow-up coordination.
 
 A professional must only access conversations they are authorized to
 participate in. Messages containing health information must be protected
@@ -227,15 +227,15 @@ administrative controls.
 The professional experience should prioritize the tasks relevant to
 delivering care, such as:
 
--   Verification/onboarding status.
--   Professional profile.
--   Incoming service requests.
--   Accepted and upcoming bookings.
--   Booking history and service status.
--   Required service notes.
--   Authorized patient communication.
--   Availability management.
--   Relevant ratings/feedback.
+- Verification/onboarding status.
+- Professional profile.
+- Incoming service requests.
+- Accepted and upcoming bookings.
+- Booking history and service status.
+- Required service notes.
+- Authorized patient communication.
+- Availability management.
+- Relevant ratings/feedback.
 
 These are functional areas, not a demand for a particular screen layout.
 The coding agent should determine the best navigation and presentation
@@ -243,21 +243,21 @@ by inspecting the existing application.
 
 ## 13. Role and scope safeguards
 
--   Show only services the professional is approved and permitted to
-    provide.
--   Do not allow an unapproved professional to appear as verified or
-    accept restricted requests.
--   Do not permit independent diagnosis, prescribing, or treatment
-    changes outside the professional's lawful scope.
--   Preserve the distinction between Hospital Companion Nurse and
-    Hospital Navigator Nurse.
--   A Hospital Companion Nurse supports an admitted patient at the
-    bedside within hospital policies and the treating team's orders.
--   A Hospital Navigator Nurse supports care navigation and
-    coordination, including follow-up and post-discharge coordination,
-    without replacing the treating clinician.
--   Do not expose administrative-only controls or other professionals'
-    private records.
+- Show only services the professional is approved and permitted to
+  provide.
+- Do not allow an unapproved professional to appear as verified or
+  accept restricted requests.
+- Do not permit independent diagnosis, prescribing, or treatment
+  changes outside the professional's lawful scope.
+- Preserve the distinction between Hospital Companion Nurse and
+  Hospital Navigator Nurse.
+- A Hospital Companion Nurse supports an admitted patient at the
+  bedside within hospital policies and the treating team's orders.
+- A Hospital Navigator Nurse supports care navigation and
+  coordination, including follow-up and post-discharge coordination,
+  without replacing the treating clinician.
+- Do not expose administrative-only controls or other professionals'
+  private records.
 
 ## 14. Implementation and verification instructions
 

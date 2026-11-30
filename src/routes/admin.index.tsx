@@ -6,7 +6,12 @@ import {
   ScrollText,
   Megaphone,
   ChevronRight,
+  Siren,
+  Building2,
+  Package,
 } from "lucide-react";
+import { resolveIncident } from "@/lib/pro/platform";
+import { fmtStamp } from "@/lib/pro/labels";
 import { AppHeader, Card, PrimaryButton, Screen, SectionTitle } from "@/components/app/shell";
 import { NoticeList, StatusMsg, SwitchPanel, inputCls, useRun } from "@/components/app/panels";
 import { meta } from "@/lib/meta";
@@ -69,10 +74,51 @@ function AdminHome() {
         }
       />
       <Screen>
+        {s.incidents
+          .filter((i) => i.status === "open")
+          .map((i) => (
+            <div
+              key={i.id}
+              role="alert"
+              className="animate-screen grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-destructive p-4 text-destructive-foreground"
+            >
+              <Siren className="h-7 w-7 animate-heartbeat" />
+              <div className="min-w-0">
+                <p className="text-[15px] font-bold">SOS · {i.member}</p>
+                <p className="text-[12px] opacity-90">
+                  {fmtStamp(i.at)}
+                  {i.requestId && ` · booking ${i.requestId}`} · prototype alert
+                </p>
+              </div>
+              <button
+                onClick={() =>
+                  run(
+                    (st) => ({
+                      incidents: resolveIncident(st.incidents, i.id, ADMIN.name),
+                      audit: [auditEntry(ADMIN.name, "SOS resolved", i.member), ...st.audit],
+                      notices: [
+                        notice(
+                          i.patientId,
+                          "SOS handled",
+                          "The HOMIGO CARE team has responded to your alert.",
+                          "Admin",
+                        ),
+                        ...st.notices,
+                      ],
+                    }),
+                    "SOS marked as handled.",
+                  )
+                }
+                className="press rounded-full bg-surface px-3 py-1.5 text-[13px] font-semibold text-destructive"
+              >
+                Resolve
+              </button>
+            </div>
+          ))}
         <p className="px-1 text-[12px] text-muted-foreground">
           All figures are counted from the app's current data (demo data on this device).
         </p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 md:grid-cols-4">
           {stats.map(([n, l, to2]) => (
             <Link key={l} to={to2}>
               <Card className="press p-3 text-center">
@@ -86,6 +132,8 @@ function AdminHome() {
           [
             ["/admin/feedback", "Ratings & complaints", MessageSquareWarning],
             ["/admin/audit", "Audit & record access logs", ScrollText],
+            ["/admin/facilities", "Facilities: clinics & hospitals", Building2],
+            ["/admin/orders", "Orders & medicine library", Package],
           ] as const
         ).map(([href, t, I]) => (
           <Link key={href} to={href}>

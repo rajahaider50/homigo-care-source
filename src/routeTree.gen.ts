@@ -13,27 +13,40 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as ConsentRouteImport } from './routes/consent'
+import { Route as EquipmentRouteImport } from './routes/equipment'
 import { Route as FileRouteImport } from './routes/file'
+import { Route as LabsRouteImport } from './routes/labs'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PatientRouteImport } from './routes/patient'
+import { Route as PharmacyRouteImport } from './routes/pharmacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReminderRouteImport } from './routes/reminder'
+import { Route as RemindersRouteImport } from './routes/reminders'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as VisitRouteImport } from './routes/visit'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhoRouteImport } from './routes/who'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminFacilitiesRouteImport } from './routes/admin.facilities'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminPeopleRouteImport } from './routes/admin.people'
 import { Route as AdminVerifyRouteImport } from './routes/admin.verify'
+import { Route as FacilitiesIndexRouteImport } from './routes/facilities.index'
+import { Route as FacilitiesIdRouteImport } from './routes/facilities.$id'
+import { Route as MedicinesIndexRouteImport } from './routes/medicines.index'
+import { Route as MedicinesIdRouteImport } from './routes/medicines.$id'
 import { Route as ProIndexRouteImport } from './routes/pro.index'
 import { Route as ProMessagesRouteImport } from './routes/pro.messages'
 import { Route as ProProfileRouteImport } from './routes/pro.profile'
+import { Route as ProfessionalIdRouteImport } from './routes/professional.$id'
 import { Route as ProRequestsIndexRouteImport } from './routes/pro.requests.index'
 import { Route as ProRequestsIdRouteImport } from './routes/pro.requests.$id'
 
@@ -57,9 +70,19 @@ const ConsentRoute = ConsentRouteImport.update({
   path: '/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EquipmentRoute = EquipmentRouteImport.update({
+  id: '/equipment',
+  path: '/equipment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FileRoute = FileRouteImport.update({
   id: '/file',
   path: '/file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabsRoute = LabsRouteImport.update({
+  id: '/labs',
+  path: '/labs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MessagesRoute = MessagesRouteImport.update({
@@ -72,9 +95,19 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersRoute = OrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatientRoute = PatientRouteImport.update({
   id: '/patient',
   path: '/patient',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyRoute = PharmacyRouteImport.update({
+  id: '/pharmacy',
+  path: '/pharmacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -85,6 +118,11 @@ const ProfileRoute = ProfileRouteImport.update({
 const ReminderRoute = ReminderRouteImport.update({
   id: '/reminder',
   path: '/reminder',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RemindersRoute = RemindersRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesRoute = ServicesRouteImport.update({
@@ -107,6 +145,11 @@ const VisitRoute = VisitRouteImport.update({
   path: '/visit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WhoRoute = WhoRouteImport.update({
   id: '/who',
   path: '/who',
@@ -127,6 +170,11 @@ const AdminBookingsRoute = AdminBookingsRouteImport.update({
   path: '/admin/bookings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminFacilitiesRoute = AdminFacilitiesRouteImport.update({
+  id: '/admin/facilities',
+  path: '/admin/facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminFeedbackRoute = AdminFeedbackRouteImport.update({
   id: '/admin/feedback',
   path: '/admin/feedback',
@@ -137,6 +185,11 @@ const AdminMessagesRoute = AdminMessagesRouteImport.update({
   path: '/admin/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPeopleRoute = AdminPeopleRouteImport.update({
   id: '/admin/people',
   path: '/admin/people',
@@ -145,6 +198,26 @@ const AdminPeopleRoute = AdminPeopleRouteImport.update({
 const AdminVerifyRoute = AdminVerifyRouteImport.update({
   id: '/admin/verify',
   path: '/admin/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacilitiesIndexRoute = FacilitiesIndexRouteImport.update({
+  id: '/facilities/',
+  path: '/facilities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FacilitiesIdRoute = FacilitiesIdRouteImport.update({
+  id: '/facilities/$id',
+  path: '/facilities/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicinesIndexRoute = MedicinesIndexRouteImport.update({
+  id: '/medicines/',
+  path: '/medicines/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MedicinesIdRoute = MedicinesIdRouteImport.update({
+  id: '/medicines/$id',
+  path: '/medicines/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProIndexRoute = ProIndexRouteImport.update({
@@ -160,6 +233,11 @@ const ProMessagesRoute = ProMessagesRouteImport.update({
 const ProProfileRoute = ProProfileRouteImport.update({
   id: '/pro/profile',
   path: '/pro/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfessionalIdRoute = ProfessionalIdRouteImport.update({
+  id: '/professional/$id',
+  path: '/professional/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProRequestsIndexRoute = ProRequestsIndexRouteImport.update({
@@ -178,26 +256,39 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/bookings': typeof BookingsRoute
   '/consent': typeof ConsentRoute
+  '/equipment': typeof EquipmentRoute
   '/file': typeof FileRoute
+  '/labs': typeof LabsRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/patient': typeof PatientRoute
+  '/pharmacy': typeof PharmacyRoute
   '/profile': typeof ProfileRoute
   '/reminder': typeof ReminderRoute
+  '/reminders': typeof RemindersRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/visit': typeof VisitRoute
+  '/welcome': typeof WelcomeRoute
   '/who': typeof WhoRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/facilities': typeof AdminFacilitiesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/verify': typeof AdminVerifyRoute
+  '/facilities/$id': typeof FacilitiesIdRoute
+  '/medicines/$id': typeof MedicinesIdRoute
   '/pro/messages': typeof ProMessagesRoute
   '/pro/profile': typeof ProProfileRoute
+  '/professional/$id': typeof ProfessionalIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/facilities/': typeof FacilitiesIndexRoute
+  '/medicines/': typeof MedicinesIndexRoute
   '/pro/': typeof ProIndexRoute
   '/pro/requests/$id': typeof ProRequestsIdRoute
   '/pro/requests/': typeof ProRequestsIndexRoute
@@ -207,26 +298,39 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/bookings': typeof BookingsRoute
   '/consent': typeof ConsentRoute
+  '/equipment': typeof EquipmentRoute
   '/file': typeof FileRoute
+  '/labs': typeof LabsRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/patient': typeof PatientRoute
+  '/pharmacy': typeof PharmacyRoute
   '/profile': typeof ProfileRoute
   '/reminder': typeof ReminderRoute
+  '/reminders': typeof RemindersRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/visit': typeof VisitRoute
+  '/welcome': typeof WelcomeRoute
   '/who': typeof WhoRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/facilities': typeof AdminFacilitiesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/verify': typeof AdminVerifyRoute
+  '/facilities/$id': typeof FacilitiesIdRoute
+  '/medicines/$id': typeof MedicinesIdRoute
   '/pro/messages': typeof ProMessagesRoute
   '/pro/profile': typeof ProProfileRoute
+  '/professional/$id': typeof ProfessionalIdRoute
   '/admin': typeof AdminIndexRoute
+  '/facilities': typeof FacilitiesIndexRoute
+  '/medicines': typeof MedicinesIndexRoute
   '/pro': typeof ProIndexRoute
   '/pro/requests/$id': typeof ProRequestsIdRoute
   '/pro/requests': typeof ProRequestsIndexRoute
@@ -237,26 +341,39 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/bookings': typeof BookingsRoute
   '/consent': typeof ConsentRoute
+  '/equipment': typeof EquipmentRoute
   '/file': typeof FileRoute
+  '/labs': typeof LabsRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/orders': typeof OrdersRoute
   '/patient': typeof PatientRoute
+  '/pharmacy': typeof PharmacyRoute
   '/profile': typeof ProfileRoute
   '/reminder': typeof ReminderRoute
+  '/reminders': typeof RemindersRoute
   '/services': typeof ServicesRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
   '/visit': typeof VisitRoute
+  '/welcome': typeof WelcomeRoute
   '/who': typeof WhoRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/facilities': typeof AdminFacilitiesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/messages': typeof AdminMessagesRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/verify': typeof AdminVerifyRoute
+  '/facilities/$id': typeof FacilitiesIdRoute
+  '/medicines/$id': typeof MedicinesIdRoute
   '/pro/messages': typeof ProMessagesRoute
   '/pro/profile': typeof ProProfileRoute
+  '/professional/$id': typeof ProfessionalIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/facilities/': typeof FacilitiesIndexRoute
+  '/medicines/': typeof MedicinesIndexRoute
   '/pro/': typeof ProIndexRoute
   '/pro/requests/$id': typeof ProRequestsIdRoute
   '/pro/requests/': typeof ProRequestsIndexRoute
@@ -268,26 +385,39 @@ export interface FileRouteTypes {
     | '/book'
     | '/bookings'
     | '/consent'
+    | '/equipment'
     | '/file'
+    | '/labs'
     | '/messages'
     | '/notifications'
+    | '/orders'
     | '/patient'
+    | '/pharmacy'
     | '/profile'
     | '/reminder'
+    | '/reminders'
     | '/services'
     | '/settings'
     | '/upload'
     | '/visit'
+    | '/welcome'
     | '/who'
     | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/facilities'
     | '/admin/feedback'
     | '/admin/messages'
+    | '/admin/orders'
     | '/admin/people'
     | '/admin/verify'
+    | '/facilities/$id'
+    | '/medicines/$id'
     | '/pro/messages'
     | '/pro/profile'
+    | '/professional/$id'
     | '/admin/'
+    | '/facilities/'
+    | '/medicines/'
     | '/pro/'
     | '/pro/requests/$id'
     | '/pro/requests/'
@@ -297,26 +427,39 @@ export interface FileRouteTypes {
     | '/book'
     | '/bookings'
     | '/consent'
+    | '/equipment'
     | '/file'
+    | '/labs'
     | '/messages'
     | '/notifications'
+    | '/orders'
     | '/patient'
+    | '/pharmacy'
     | '/profile'
     | '/reminder'
+    | '/reminders'
     | '/services'
     | '/settings'
     | '/upload'
     | '/visit'
+    | '/welcome'
     | '/who'
     | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/facilities'
     | '/admin/feedback'
     | '/admin/messages'
+    | '/admin/orders'
     | '/admin/people'
     | '/admin/verify'
+    | '/facilities/$id'
+    | '/medicines/$id'
     | '/pro/messages'
     | '/pro/profile'
+    | '/professional/$id'
     | '/admin'
+    | '/facilities'
+    | '/medicines'
     | '/pro'
     | '/pro/requests/$id'
     | '/pro/requests'
@@ -326,26 +469,39 @@ export interface FileRouteTypes {
     | '/book'
     | '/bookings'
     | '/consent'
+    | '/equipment'
     | '/file'
+    | '/labs'
     | '/messages'
     | '/notifications'
+    | '/orders'
     | '/patient'
+    | '/pharmacy'
     | '/profile'
     | '/reminder'
+    | '/reminders'
     | '/services'
     | '/settings'
     | '/upload'
     | '/visit'
+    | '/welcome'
     | '/who'
     | '/admin/audit'
     | '/admin/bookings'
+    | '/admin/facilities'
     | '/admin/feedback'
     | '/admin/messages'
+    | '/admin/orders'
     | '/admin/people'
     | '/admin/verify'
+    | '/facilities/$id'
+    | '/medicines/$id'
     | '/pro/messages'
     | '/pro/profile'
+    | '/professional/$id'
     | '/admin/'
+    | '/facilities/'
+    | '/medicines/'
     | '/pro/'
     | '/pro/requests/$id'
     | '/pro/requests/'
@@ -356,26 +512,39 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   BookingsRoute: typeof BookingsRoute
   ConsentRoute: typeof ConsentRoute
+  EquipmentRoute: typeof EquipmentRoute
   FileRoute: typeof FileRoute
+  LabsRoute: typeof LabsRoute
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
+  OrdersRoute: typeof OrdersRoute
   PatientRoute: typeof PatientRoute
+  PharmacyRoute: typeof PharmacyRoute
   ProfileRoute: typeof ProfileRoute
   ReminderRoute: typeof ReminderRoute
+  RemindersRoute: typeof RemindersRoute
   ServicesRoute: typeof ServicesRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
   VisitRoute: typeof VisitRoute
+  WelcomeRoute: typeof WelcomeRoute
   WhoRoute: typeof WhoRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminFacilitiesRoute: typeof AdminFacilitiesRoute
   AdminFeedbackRoute: typeof AdminFeedbackRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
   AdminPeopleRoute: typeof AdminPeopleRoute
   AdminVerifyRoute: typeof AdminVerifyRoute
+  FacilitiesIdRoute: typeof FacilitiesIdRoute
+  MedicinesIdRoute: typeof MedicinesIdRoute
   ProMessagesRoute: typeof ProMessagesRoute
   ProProfileRoute: typeof ProProfileRoute
+  ProfessionalIdRoute: typeof ProfessionalIdRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  FacilitiesIndexRoute: typeof FacilitiesIndexRoute
+  MedicinesIndexRoute: typeof MedicinesIndexRoute
   ProIndexRoute: typeof ProIndexRoute
   ProRequestsIdRoute: typeof ProRequestsIdRoute
   ProRequestsIndexRoute: typeof ProRequestsIndexRoute
@@ -411,11 +580,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/equipment': {
+      id: '/equipment'
+      path: '/equipment'
+      fullPath: '/equipment'
+      preLoaderRoute: typeof EquipmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/file': {
       id: '/file'
       path: '/file'
       fullPath: '/file'
       preLoaderRoute: typeof FileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labs': {
+      id: '/labs'
+      path: '/labs'
+      fullPath: '/labs'
+      preLoaderRoute: typeof LabsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/messages': {
@@ -432,11 +615,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders': {
+      id: '/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof OrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patient': {
       id: '/patient'
       path: '/patient'
       fullPath: '/patient'
       preLoaderRoute: typeof PatientRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy': {
+      id: '/pharmacy'
+      path: '/pharmacy'
+      fullPath: '/pharmacy'
+      preLoaderRoute: typeof PharmacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -451,6 +648,13 @@ declare module '@tanstack/react-router' {
       path: '/reminder'
       fullPath: '/reminder'
       preLoaderRoute: typeof ReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reminders': {
+      id: '/reminders'
+      path: '/reminders'
+      fullPath: '/reminders'
+      preLoaderRoute: typeof RemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services': {
@@ -481,6 +685,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/who': {
       id: '/who'
       path: '/who'
@@ -509,6 +720,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/facilities': {
+      id: '/admin/facilities'
+      path: '/admin/facilities'
+      fullPath: '/admin/facilities'
+      preLoaderRoute: typeof AdminFacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/feedback': {
       id: '/admin/feedback'
       path: '/admin/feedback'
@@ -523,6 +741,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/people': {
       id: '/admin/people'
       path: '/admin/people'
@@ -535,6 +760,34 @@ declare module '@tanstack/react-router' {
       path: '/admin/verify'
       fullPath: '/admin/verify'
       preLoaderRoute: typeof AdminVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facilities/': {
+      id: '/facilities/'
+      path: '/facilities'
+      fullPath: '/facilities/'
+      preLoaderRoute: typeof FacilitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facilities/$id': {
+      id: '/facilities/$id'
+      path: '/facilities/$id'
+      fullPath: '/facilities/$id'
+      preLoaderRoute: typeof FacilitiesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medicines/': {
+      id: '/medicines/'
+      path: '/medicines'
+      fullPath: '/medicines/'
+      preLoaderRoute: typeof MedicinesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/medicines/$id': {
+      id: '/medicines/$id'
+      path: '/medicines/$id'
+      fullPath: '/medicines/$id'
+      preLoaderRoute: typeof MedicinesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pro/': {
@@ -556,6 +809,13 @@ declare module '@tanstack/react-router' {
       path: '/pro/profile'
       fullPath: '/pro/profile'
       preLoaderRoute: typeof ProProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/professional/$id': {
+      id: '/professional/$id'
+      path: '/professional/$id'
+      fullPath: '/professional/$id'
+      preLoaderRoute: typeof ProfessionalIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pro/requests/': {
@@ -580,26 +840,39 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   BookingsRoute: BookingsRoute,
   ConsentRoute: ConsentRoute,
+  EquipmentRoute: EquipmentRoute,
   FileRoute: FileRoute,
+  LabsRoute: LabsRoute,
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
+  OrdersRoute: OrdersRoute,
   PatientRoute: PatientRoute,
+  PharmacyRoute: PharmacyRoute,
   ProfileRoute: ProfileRoute,
   ReminderRoute: ReminderRoute,
+  RemindersRoute: RemindersRoute,
   ServicesRoute: ServicesRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
   VisitRoute: VisitRoute,
+  WelcomeRoute: WelcomeRoute,
   WhoRoute: WhoRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminBookingsRoute: AdminBookingsRoute,
+  AdminFacilitiesRoute: AdminFacilitiesRoute,
   AdminFeedbackRoute: AdminFeedbackRoute,
   AdminMessagesRoute: AdminMessagesRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
   AdminPeopleRoute: AdminPeopleRoute,
   AdminVerifyRoute: AdminVerifyRoute,
+  FacilitiesIdRoute: FacilitiesIdRoute,
+  MedicinesIdRoute: MedicinesIdRoute,
   ProMessagesRoute: ProMessagesRoute,
   ProProfileRoute: ProProfileRoute,
+  ProfessionalIdRoute: ProfessionalIdRoute,
   AdminIndexRoute: AdminIndexRoute,
+  FacilitiesIndexRoute: FacilitiesIndexRoute,
+  MedicinesIndexRoute: MedicinesIndexRoute,
   ProIndexRoute: ProIndexRoute,
   ProRequestsIdRoute: ProRequestsIdRoute,
   ProRequestsIndexRoute: ProRequestsIndexRoute,

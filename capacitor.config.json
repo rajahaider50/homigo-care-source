@@ -1,10 +1,6 @@
 {
   "appId": "com.homigocare.app",
   "appName": "Homigo Care",
-  "webDir": "public",
-  "server": {
-    "url": "https://homigo-care-source.vercel.app",
-    "cleartext": false
-  },
+  "webDir": "build/android-web",
   "android": { "backgroundColor": "#1B6B63" }
 }

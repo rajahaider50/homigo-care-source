@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acceptRequest } from "@/lib/pro/rules";
+import { acceptRequest, tryAccessCode } from "@/lib/pro/rules";
 import {
   adminDecide,
   allowedFields,
@@ -97,7 +97,12 @@ describe("patient booking", () => {
 
 describe("privacy", () => {
   it("wound dressing nurse sees wound-related fields but not lab reports", () => {
-    const accepted = acceptRequest(list(), "r1", ayesha, 1).find((r) => r.id === "r1")!;
+    const l = acceptRequest(list(), "r1", ayesha, 1);
+    const code = l.find((r) => r.id === "r1")!.accessCode!;
+    const accepted = {
+      ...tryAccessCode(l, "r1", ayesha, code).list.find((r) => r.id === "r1")!,
+      accessLevel: "full" as const,
+    };
     const f = allowedFields(accepted, ayesha);
     expect(f).toContain("careInstructions");
     expect(f).not.toContain("labs");
@@ -132,15 +137,17 @@ describe("admin", () => {
     );
   });
   it("approval sets verified services and records reviewer", () => {
+    // A fully checked application (every document, register check, test and interview done).
+    const fatima = seedPros[3]!;
     const p = adminDecide(
-      { ...bilal, verification: "submitted" },
+      { ...fatima, verification: "submitted", approvedServices: [] },
       "approve",
       "",
-      ["Hospital Navigator Nurse"],
+      ["Hospital Companion Nurse"],
       "Admin",
     );
     expect(p.verification).toBe("approved");
-    expect(p.approvedServices).toEqual(["Hospital Navigator Nurse"]);
+    expect(p.approvedServices).toEqual(["Hospital Companion Nurse"]);
     expect(p.reviewedBy).toBe("Admin");
   });
   it("restricted professional cannot accept requests", () => {

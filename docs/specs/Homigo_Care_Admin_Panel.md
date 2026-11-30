@@ -19,19 +19,19 @@ through secure role-based authorization.
 
 ## 2. Core objectives
 
--   Provide administrators with appropriate oversight of platform
-    operations.
--   Review and manage professional onboarding and verification.
--   Manage patient and professional accounts according to authorized
-    permissions.
--   Oversee service categories and availability/configuration.
--   Monitor booking requests, statuses, and service completion.
--   Ensure required professional service notes are submitted before a
-    request is closed.
--   Support responsible handling of feedback, complaints, and
-    operational issues.
--   Protect patient health information and maintain accountability for
-    administrative access.
+- Provide administrators with appropriate oversight of platform
+  operations.
+- Review and manage professional onboarding and verification.
+- Manage patient and professional accounts according to authorized
+  permissions.
+- Oversee service categories and availability/configuration.
+- Monitor booking requests, statuses, and service completion.
+- Ensure required professional service notes are submitted before a
+  request is closed.
+- Support responsible handling of feedback, complaints, and
+  operational issues.
+- Protect patient health information and maintain accountability for
+  administrative access.
 
 ## 3. Intended users and access
 
@@ -54,14 +54,14 @@ Provide an overview of relevant platform activity using data that
 actually exists in the system. Depending on implemented functionality,
 useful operational summaries may include:
 
--   Patient account count.
--   Professional account count.
--   Professionals awaiting verification.
--   Approved and rejected professional applications.
--   Incoming and active booking requests.
--   Accepted, rejected, and completed bookings.
--   Requests awaiting required service documentation.
--   Relevant feedback or complaints requiring review.
+- Patient account count.
+- Professional account count.
+- Professionals awaiting verification.
+- Approved and rejected professional applications.
+- Incoming and active booking requests.
+- Accepted, rejected, and completed bookings.
+- Requests awaiting required service documentation.
+- Relevant feedback or complaints requiring review.
 
 Dashboard figures must be calculated from real application data. Do not
 use hardcoded demonstration numbers or imply that prototype data
@@ -122,13 +122,13 @@ Allow authorized administrators to manage the service categories that
 HOMIGO CARE actually supports. Potential service areas in the product
 concept include:
 
--   Home nursing.
--   Doctor consultations.
--   Hospital Companion Nurse.
--   Hospital Navigator Nurse.
--   Laboratory services.
--   Pharmacy services.
--   Nutrition support.
+- Home nursing.
+- Doctor consultations.
+- Hospital Companion Nurse.
+- Hospital Navigator Nurse.
+- Laboratory services.
+- Pharmacy services.
+- Nutrition support.
 
 Administrators should be able to manage service availability and
 relevant service information using the application's existing
@@ -193,12 +193,12 @@ Where supported by the product's policies, authorized administrators may
 review reports or complaints, investigate inappropriate content, and
 record moderation outcomes.
 
--   Preserve the original feedback and relevant audit history.
--   Do not allow professionals to edit patient-submitted ratings.
--   Do not treat ordinary ratings as a substitute for a clinical
-    incident-management process.
--   Restrict sensitive complaint and patient information to staff who
-    need it.
+- Preserve the original feedback and relevant audit history.
+- Do not allow professionals to edit patient-submitted ratings.
+- Do not treat ordinary ratings as a substitute for a clinical
+  incident-management process.
+- Restrict sensitive complaint and patient information to staff who
+  need it.
 
 ## 11. Patient data privacy and administrative access
 
@@ -243,18 +243,18 @@ purpose clear.
 
 ## 14. Security and safeguards
 
--   Restrict access to authenticated, authorized administrators.
--   Enforce permissions on backend/API operations, not only in the UI.
--   Prevent privilege escalation between patient, professional, and
-    admin roles.
--   Protect patient data and professional verification documents.
--   Validate administrative actions and inputs.
--   Preserve audit history for sensitive operations.
--   Do not hardcode administrator credentials or bypass authentication.
--   Do not expose real patient or professional data in test fixtures,
-    logs, or public pages.
--   Do not claim that a verification process guarantees clinical
-    outcomes or eliminates risk.
+- Restrict access to authenticated, authorized administrators.
+- Enforce permissions on backend/API operations, not only in the UI.
+- Prevent privilege escalation between patient, professional, and
+  admin roles.
+- Protect patient data and professional verification documents.
+- Validate administrative actions and inputs.
+- Preserve audit history for sensitive operations.
+- Do not hardcode administrator credentials or bypass authentication.
+- Do not expose real patient or professional data in test fixtures,
+  logs, or public pages.
+- Do not claim that a verification process guarantees clinical
+  outcomes or eliminates risk.
 
 ## 15. Implementation and verification instructions
 

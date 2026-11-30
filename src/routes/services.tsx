@@ -4,7 +4,7 @@ import { AppHeader, Avatar, Card, Screen, SectionTitle } from "@/components/app/
 import { Stars } from "@/components/app/panels";
 import { meta } from "@/lib/meta";
 import { useProState } from "@/lib/pro/store";
-import { canProvide } from "@/lib/pro/rules";
+import { canProvide, roleLabel } from "@/lib/pro/rules";
 import { availabilityOf } from "@/lib/pro/platform";
 
 export const Route = createFileRoute("/services")({
@@ -51,7 +51,7 @@ function Services() {
                 </span>
                 {n > 0 && (
                   <Link to="/book" className="text-[14px] font-semibold text-primary">
-                    Book →
+                    Book
                   </Link>
                 )}
               </div>
@@ -84,7 +84,7 @@ function Services() {
                     <BadgeCheck className="h-4 w-4 text-success" />
                   </p>
                   <p className="text-[13px] text-muted-foreground">
-                    {p.role} · {p.experienceYears} yrs · {p.specialization}
+                    {roleLabel(p.role)} · {p.experienceYears} yrs · {p.specialization}
                   </p>
                 </div>
               </div>
@@ -99,6 +99,13 @@ function Services() {
                 <Stars n={Math.round(avg)} />
                 {rs.length ? `${avg.toFixed(1)} (${rs.length})` : "No ratings yet"}
               </p>
+              <Link
+                to="/professional/$id"
+                params={{ id: p.id }}
+                className="block text-[14px] font-semibold text-primary"
+              >
+                Verified credentials & profile
+              </Link>
             </Card>
           );
         })}

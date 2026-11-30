@@ -17,13 +17,20 @@ The current prototype includes patient, healthcare professional (Doctor/Nurse), 
 
 - Dashboard and announcements, verification queue, booking oversight, people/profile review, service controls, ratings moderation, complaints, and audit logs.
 
+## Pitch build (Spec v2 + Addendum) — done
+
+- WP0–WP12, WP14, WP15 implemented (WP13 Q&A intentionally not built).
+- Open: clinical review of the question banks (`src/lib/pro/questions.ts`); native-speaker review
+  of Urdu text (`src/lib/i18n.ts`, `src/lib/help-text.ts`); recorded Urdu/English audio clips in
+  `public/audio/{ur,en}/<key>.mp3`; real medicine box photos added on the demo device.
+
 ## Release
 
 - Production web app: https://homigo-care-source.vercel.app
-- Android test APK: run the repository's **Build Android APK** GitHub Actions workflow and download the `homigo-care-debug-apk` artifact.
+- Android APK: bundles the app and works offline; see ANDROID_APK.md.
 
 ## Needed before a real multi-user launch
 
 - Real sign-in for each role and a shared online database. Prototype records currently stay on this device.
 - Server-side authorization for every rule under `src/lib/pro/`.
-- Secure file storage for credential documents; the prototype stores only file names.
+- Secure file storage for credential documents; the prototype keeps files only on the device (IndexedDB).

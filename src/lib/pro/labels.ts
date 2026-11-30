@@ -1,4 +1,4 @@
-import type { VerificationStatus, RequestStatus } from "./rules";
+import type { VerificationStatus, RequestStatus, ProRole } from "./rules";
 
 export const verificationLabel: Record<VerificationStatus, { t: string; d: string; tone: string }> =
   {
@@ -52,3 +52,39 @@ export const fmtDate = (d: string) =>
 
 // Timezone-independent so server and browser render the same text.
 export const fmtStamp = (iso: string) => `${fmtDate(iso.slice(0, 10))}, ${iso.slice(11, 16)} UTC`;
+
+/** Fields shown on each role's profile layout (WP2). */
+export const ROLE_FIELDS: Record<ProRole, [string, string][]> = {
+  "Home Visit Nurse": [
+    ["areas", "Areas covered"],
+    ["visitLength", "Typical visit length"],
+  ],
+  "Dedicated Nurse": [
+    ["shifts", "Shift lengths (8, 12, 24 hours)"],
+    ["overnight", "Overnight availability"],
+  ],
+  "Hospital Companion Nurse": [
+    ["hospitals", "Hospitals worked in"],
+    ["wards", "Ward experience"],
+    ["shifts", "Shift availability"],
+  ],
+  "Hospital Navigator Nurse": [
+    ["hospitals", "Hospitals known (PIMS, Polyclinic, Holy Family…)"],
+    ["languages", "Languages"],
+  ],
+  "Student Nurse": [
+    ["semester", "Semester"],
+    ["institution", "Institution"],
+    ["supervisor", "Supervisor name"],
+  ],
+  "General Physician": [
+    ["consultTypes", "Consultation types"],
+    ["clinic", "Clinic affiliation"],
+  ],
+  "Specialist Doctor": [
+    ["specialization", "Specialization"],
+    ["degree", "Specialist degree"],
+    ["consultTypes", "Consultation types"],
+  ],
+  Physiotherapist: [["areas", "Areas covered"]],
+};

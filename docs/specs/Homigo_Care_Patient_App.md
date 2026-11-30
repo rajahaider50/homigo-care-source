@@ -20,24 +20,24 @@ the existing project wholesale.
 
 ## 2. Core objectives
 
--   Help patients and families access appropriate healthcare services.
--   Make it easier to find and book suitable healthcare professionals.
--   Support care at home and relevant hospital-based support.
--   Keep booking information and service status understandable.
--   Support communication between patients/families and providers.
--   Help patients maintain an organized healthcare journey.
--   Provide visibility into the care delivered and allow patients to
-    rate services.
+- Help patients and families access appropriate healthcare services.
+- Make it easier to find and book suitable healthcare professionals.
+- Support care at home and relevant hospital-based support.
+- Keep booking information and service status understandable.
+- Support communication between patients/families and providers.
+- Help patients maintain an organized healthcare journey.
+- Provide visibility into the care delivered and allow patients to
+  rate services.
 
 ## 3. Intended users
 
--   Patients arranging care for themselves.
--   Family members arranging care for another person.
--   Patients requiring regular assistance, including older adults.
--   Patients with chronic conditions requiring ongoing care.
--   Post-surgical patients requiring recovery support.
--   Patients with limited mobility or difficulty travelling.
--   Families coordinating care for different members.
+- Patients arranging care for themselves.
+- Family members arranging care for another person.
+- Patients requiring regular assistance, including older adults.
+- Patients with chronic conditions requiring ongoing care.
+- Post-surgical patients requiring recovery support.
+- Patients with limited mobility or difficulty travelling.
+- Families coordinating care for different members.
 
 The app should support a family member arranging care on behalf of a
 patient without confusing the identity of the person receiving care with
@@ -49,15 +49,15 @@ The app should present the services that are actually configured and
 available in the existing product. Potential service categories in the
 HOMIGO CARE concept include:
 
--   Home nursing and nursing assistance.
--   Doctor consultations.
--   Hospital Companion Nurse.
--   Hospital Navigator Nurse.
--   Laboratory services.
--   Pharmacy services.
--   Nutrition support.
--   Digital Health Passport.
--   Patient--provider chat and care coordination.
+- Home nursing and nursing assistance.
+- Doctor consultations.
+- Hospital Companion Nurse.
+- Hospital Navigator Nurse.
+- Laboratory services.
+- Pharmacy services.
+- Nutrition support.
+- Digital Health Passport.
+- Patient--provider chat and care coordination.
 
 Do not display a service as bookable if it is not configured, available,
 or supported by the current implementation. Clearly distinguish live
@@ -149,10 +149,10 @@ patient-approval gate.
 
 Provide a patient--provider communication area for:
 
--   Booking-related questions.
--   Appointment coordination.
--   Relevant care-related questions and professional guidance.
--   Follow-up coordination.
+- Booking-related questions.
+- Appointment coordination.
+- Relevant care-related questions and professional guidance.
+- Follow-up coordination.
 
 Communication must be associated with the correct patient and booking
 where appropriate. Protect health information and ensure that only
@@ -166,13 +166,13 @@ Provide an organized digital health record area for relevant patient
 information, subject to the permissions and consent model implemented by
 the application. Information may include:
 
--   Relevant medical history and diagnoses.
--   Current medications and prescriptions.
--   Allergies and important clinical alerts.
--   Laboratory reports and investigation results.
--   Previous treatment and consultation records.
--   Discharge summaries and care instructions.
--   Follow-up requirements and care plans.
+- Relevant medical history and diagnoses.
+- Current medications and prescriptions.
+- Allergies and important clinical alerts.
+- Laboratory reports and investigation results.
+- Previous treatment and consultation records.
+- Discharge summaries and care instructions.
+- Follow-up requirements and care plans.
 
 ### 9.1 Privacy and access control
 
@@ -206,16 +206,16 @@ implements them and the product owner confirms they are in scope.
 After a service has been delivered, patients should be able to rate the
 healthcare professional and submit feedback about their experience.
 
--   Associate the rating and feedback with the relevant completed
-    service and professional.
--   Prevent ratings for services that have not reached the appropriate
-    completion state.
--   Avoid duplicate submissions unless the product's existing rules
-    explicitly allow editing.
--   Make feedback visible only to authorized users and administrators
-    according to the application's existing permissions.
--   Do not treat a rating as a substitute for formal clinical incident
-    reporting.
+- Associate the rating and feedback with the relevant completed
+  service and professional.
+- Prevent ratings for services that have not reached the appropriate
+  completion state.
+- Avoid duplicate submissions unless the product's existing rules
+  explicitly allow editing.
+- Make feedback visible only to authorized users and administrators
+  according to the application's existing permissions.
+- Do not treat a rating as a substitute for formal clinical incident
+  reporting.
 
 ## 12. Notifications
 
@@ -237,17 +237,17 @@ navigation, and responsive behavior. Do not invent a new brand system.
 
 ## 14. Boundaries and safeguards
 
--   Do not claim that planned services are already operational.
--   Do not allow patients to view another patient's private information
-    without appropriate authorization.
--   Do not expose a professional's private or administrative information
-    unnecessarily.
--   Do not permit unauthorized access to clinical records or
-    conversations.
--   Do not represent the platform as a replacement for emergency
-    services, hospitals, or treating clinicians.
--   Preserve the distinction between Hospital Companion Nurse and
-    Hospital Navigator Nurse.
+- Do not claim that planned services are already operational.
+- Do not allow patients to view another patient's private information
+  without appropriate authorization.
+- Do not expose a professional's private or administrative information
+  unnecessarily.
+- Do not permit unauthorized access to clinical records or
+  conversations.
+- Do not represent the platform as a replacement for emergency
+  services, hospitals, or treating clinicians.
+- Preserve the distinction between Hospital Companion Nurse and
+  Hospital Navigator Nurse.
 
 ## 15. Implementation and verification instructions
 

@@ -1,5 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Github, ExternalLink, Smartphone, Info } from "lucide-react";
+import {
+  Github,
+  ExternalLink,
+  Smartphone,
+  Info,
+  Languages,
+  TimerReset,
+  BellRing,
+} from "lucide-react";
+import { useState } from "react";
+import { act, useProState } from "@/lib/pro/store";
+import { useLang } from "@/lib/i18n";
+import { ResetDemoButton } from "@/components/app/reset-demo";
 import { AppHeader, Card, Screen, SectionTitle, logoUrl } from "@/components/app/shell";
 import { meta } from "@/lib/meta";
 
@@ -9,6 +21,11 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
+  const { lang, setLang } = useLang();
+  const { skipCooldown } = useProState();
+  const [perm, setPerm] = useState<string>(() =>
+    typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+  );
   return (
     <>
       <AppHeader title="Settings" subtitle="Admin · local prototype" />
@@ -19,6 +36,54 @@ function Settings() {
             <p className="text-[17px] font-semibold text-primary-deep">Homigo Care</p>
             <p className="text-[13px] text-muted-foreground">Version 1.0 · Prototype</p>
           </div>
+        </Card>
+        <SectionTitle>Language</SectionTitle>
+        <Card className="space-y-3">
+          <p className="flex items-center gap-2 text-[14px] text-muted-foreground">
+            <Languages className="h-5 w-5 text-primary" /> Patient screens, read-aloud and layout
+            direction follow this choice.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            {(["en", "ur"] as const).map((l) => (
+              <button
+                key={l}
+                onClick={() => setLang(l)}
+                className={`press h-12 rounded-xl text-[15px] font-semibold ${lang === l ? "bg-primary text-primary-foreground" : "bg-muted text-primary-deep"}`}
+              >
+                {l === "en" ? "English" : <span className="font-urdu">اردو</span>}
+              </button>
+            ))}
+          </div>
+        </Card>
+        <SectionTitle>Demo controls</SectionTitle>
+        <Card className="space-y-4">
+          <label className="flex items-center gap-3">
+            <TimerReset className="h-5 w-5 shrink-0 text-primary" />
+            <span className="flex-1 text-[14px] text-foreground">
+              Skip the 7-day wait after a failed test phase (demo only)
+            </span>
+            <input
+              type="checkbox"
+              checked={skipCooldown}
+              onChange={(e) => act(() => ({ skipCooldown: e.target.checked }))}
+              className="h-5 w-5 accent-[var(--color-primary)]"
+            />
+          </label>
+          <div className="flex items-center gap-3">
+            <BellRing className="h-5 w-5 shrink-0 text-primary" />
+            <span className="flex-1 text-[14px] text-foreground">
+              Browser notifications for medicine reminders: <b>{perm}</b>
+            </span>
+            {perm === "default" && (
+              <button
+                onClick={() => void Notification.requestPermission().then(setPerm)}
+                className="press rounded-full bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary"
+              >
+                Allow
+              </button>
+            )}
+          </div>
+          <ResetDemoButton />
         </Card>
         <SectionTitle>Developer</SectionTitle>
         <Card className="space-y-4">
@@ -45,8 +110,8 @@ function Settings() {
         <Card className="flex gap-3">
           <Smartphone className="h-5 w-5 shrink-0 text-primary" />
           <p className="text-[13px] text-muted-foreground">
-            Build the debug APK from the repository's GitHub Actions workflow; see ANDROID_APK.md
-            for details.
+            The Android app bundles this app and works offline. Rebuild it with the steps in
+            ANDROID_APK.md, or from the repository's GitHub Actions workflow.
           </p>
         </Card>
         <div className="flex gap-2 px-1 text-[12px] text-muted-foreground">

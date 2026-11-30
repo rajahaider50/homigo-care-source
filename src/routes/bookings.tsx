@@ -1,4 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { KeyRound, Eye, Lock } from "lucide-react";
+import { RxPrompt } from "@/components/app/rx-prompt";
+import { revealCode } from "@/lib/pro/rules";
+import { useLang } from "@/lib/i18n";
 import { useState } from "react";
 import { CalendarClock, ChevronDown, Star } from "lucide-react";
 import { AppHeader, Avatar, Card, PrimaryButton, Screen } from "@/components/app/shell";
@@ -32,6 +36,9 @@ function Bookings() {
   const [stars, setStars] = useState(5);
   const [text, setText] = useState("");
   const { msg, run } = useRun();
+  const { t } = useLang();
+  const [level, setLevel] = useState<"basic" | "full">("basic");
+  const [confirmCode, setConfirmCode] = useState<string | null>(null);
   const mine = requests
     .filter((r) => r.patientId === me.id)
     .sort((a, b) => `${b.date}${b.start}`.localeCompare(`${a.date}${a.start}`));
@@ -39,6 +46,7 @@ function Bookings() {
     <>
       <AppHeader title="My bookings" subtitle={`${mine.length} bookings for your family`} />
       <Screen>
+        <RxPrompt />
         <StatusMsg msg={msg} />
         {mine.length === 0 && (
           <p className="py-10 text-center text-muted-foreground">No bookings yet.</p>
@@ -70,7 +78,19 @@ function Bookings() {
                     </span>
                   </div>
                   <p className="text-[13px] text-muted-foreground">
-                    For {r.patientName} · {pro?.name ?? "Any verified professional"}
+                    For {r.patientName} ·{" "}
+                    {pro ? (
+                      <Link
+                        to="/professional/$id"
+                        params={{ id: pro.id }}
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-semibold text-primary"
+                      >
+                        {pro.name}
+                      </Link>
+                    ) : (
+                      "Any verified professional"
+                    )}
                   </p>
                   <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
                     <CalendarClock className="h-3.5 w-3.5" />
@@ -90,6 +110,75 @@ function Bookings() {
                     <p className="text-[13px] text-muted-foreground">
                       The professional must submit service notes before this booking is completed.
                     </p>
+                  )}
+                  {(r.status === "accepted" || r.status === "notes_required") && r.accessCode && (
+                    <div className="space-y-2 rounded-2xl bg-primary-soft p-3">
+                      <p className="flex items-center gap-2 text-[14px] font-semibold text-primary-deep">
+                        <KeyRound className="h-4 w-4 text-primary" /> {t("Access code")}
+                      </p>
+                      {r.accessLocked && (
+                        <p className="flex items-center gap-1 text-[13px] font-semibold text-destructive">
+                          <Lock className="h-4 w-4" /> Locked after 3 wrong codes. Contact HOMIGO
+                          CARE.
+                        </p>
+                      )}
+                      {r.codeRevealed ? (
+                        <>
+                          <p className="text-center font-display text-[30px] font-bold tracking-[0.35em] text-primary-deep">
+                            {r.accessCode}
+                          </p>
+                          <p className="text-[12px] text-muted-foreground">
+                            Share it only with {pro?.name ?? "your professional"} at the visit ·{" "}
+                            {r.accessLevel === "full" ? "Full" : "Basic"} access ·{" "}
+                            {r.accessGranted ? "code used" : "not used yet"}. It stops working when
+                            the booking ends.
+                          </p>
+                        </>
+                      ) : confirmCode === r.id ? (
+                        <>
+                          <p className="text-[13px] text-primary-deep">
+                            What may the professional see?
+                          </p>
+                          <div className="grid grid-cols-2 gap-2">
+                            {(["basic", "full"] as const).map((lv) => (
+                              <button
+                                key={lv}
+                                onClick={() => setLevel(lv)}
+                                className={`press rounded-xl p-2 text-start text-[12px] ${level === lv ? "bg-primary text-primary-foreground" : "bg-surface text-primary-deep"}`}
+                              >
+                                <b className="block text-[14px]">
+                                  {lv === "basic" ? "Basic" : "Full"}
+                                </b>
+                                {lv === "basic"
+                                  ? "Allergies and medications"
+                                  : `Everything needed for ${r.service}`}
+                              </button>
+                            ))}
+                          </div>
+                          <PrimaryButton
+                            tone="primary"
+                            className="h-11"
+                            onClick={() =>
+                              run(
+                                (s) => ({ requests: revealCode(s.requests, r.id, me.id, level) }),
+                                "Code shown. Tell it to the professional when they arrive.",
+                                () => setConfirmCode(null),
+                              )
+                            }
+                          >
+                            <Eye className="h-4 w-4" /> Confirm and show code
+                          </PrimaryButton>
+                        </>
+                      ) : (
+                        <PrimaryButton
+                          tone="outline"
+                          className="h-11"
+                          onClick={() => setConfirmCode(r.id)}
+                        >
+                          <Eye className="h-4 w-4" /> {t("Reveal code")}
+                        </PrimaryButton>
+                      )}
+                    </div>
                   )}
                   {r.assignedTo && pro && (
                     <PrimaryButton
@@ -181,7 +270,7 @@ function Bookings() {
                                     notice(
                                       rt.proId,
                                       "New rating",
-                                      `${stars}★ for ${r.service}`,
+                                      `${stars}/5 stars for ${r.service}`,
                                       me.name,
                                     ),
                                     ...s.notices,

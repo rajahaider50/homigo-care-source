@@ -7,7 +7,21 @@ import {
   FileCheck2,
   AlertTriangle,
   ShieldAlert,
+  KeyRound,
+  Plus,
+  Trash2,
+  Flag,
 } from "lucide-react";
+import {
+  DOCTOR_SERVICES,
+  RX_TIMES,
+  VITALS_REQUIRED,
+  isDoctor,
+  tryAccessCode,
+  type RxItem,
+  type RxFrequency,
+  type Vitals,
+} from "@/lib/pro/rules";
 import { AppHeader, Card, PrimaryButton, Screen, SectionTitle } from "@/components/app/shell";
 import { meta } from "@/lib/meta";
 import { useProState, act } from "@/lib/pro/store";
@@ -16,6 +30,7 @@ import {
   notice,
   viewPatientInfo,
   allowedFields,
+  unlockedFields,
   FIELD_LABEL,
   type RecordField,
 } from "@/lib/pro/platform";
@@ -48,13 +63,47 @@ const empty: ServiceNoteFields = {
   followUp: "",
   escalation: "",
 };
-const fields: [keyof ServiceNoteFields, string, boolean][] = [
+type TextKey =
+  | "serviceDelivered"
+  | "observations"
+  | "procedures"
+  | "response"
+  | "followUp"
+  | "escalation"
+  | "medicines"
+  | "supplies";
+const emptyDoctor = {
+  complaint: "",
+  findings: "",
+  diagnosis: "",
+  prescription: "",
+  testsOrdered: "",
+  followUpDate: "",
+};
+const emptyRx: RxItem = {
+  medicine: "",
+  strength: "",
+  dose: "1 tablet",
+  frequency: "Twice daily",
+  days: 5,
+  instructions: "",
+};
+const VITAL_FIELDS: [keyof Vitals, string, string][] = [
+  ["bp", "Blood pressure", "120/80"],
+  ["pulse", "Pulse /min", "78"],
+  ["temp", "Temperature °F", "98.6"],
+  ["sugar", "Sugar mg/dL", "110"],
+  ["spo2", "Oxygen SpO2 %", "98"],
+];
+const fields: [TextKey, string, boolean][] = [
   ["serviceDelivered", "Service delivered", true],
   ["observations", "Relevant observations", true],
   ["procedures", "Care / procedures performed", false],
   ["response", "Patient response or outcome", false],
   ["followUp", "Follow-up advice (within your scope)", false],
   ["escalation", "Concern to escalate to the clinical team", false],
+  ["medicines", "Medicines administered", false],
+  ["supplies", "Supplies used", false],
 ];
 
 function RequestDetail() {
@@ -67,6 +116,7 @@ function RequestDetail() {
   const [form, setForm] = useState<ServiceNoteFields>(empty);
   const [amending, setAmending] = useState(false);
   const [reason, setReason] = useState("");
+  const [code, setCode] = useState("");
   if (!r)
     return (
       <>
@@ -101,28 +151,181 @@ function RequestDetail() {
   const fieldsAllowed = allowedFields(r, pro);
   const mine = r.assignedTo === pro.id;
   const l = requestLabel[r.status];
+  const doctorNote = DOCTOR_SERVICES.includes(r.service) || isDoctor(pro.role);
+  const vitalsReq = VITALS_REQUIRED.includes(r.service);
+  const doc = { ...emptyDoctor, ...form.doctor };
+  const rx = form.rx ?? [];
+  const setRx = (list: RxItem[]) => setForm({ ...form, rx: list });
+  const area = (k: TextKey, label: string, req: boolean) => (
+    <label key={k} className="block">
+      <span className="text-[13px] font-semibold text-primary-deep">
+        {label}
+        {req && <span className="text-destructive"> *</span>}
+      </span>
+      <textarea
+        value={form[k] ?? ""}
+        onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+        rows={2}
+        className="mt-1 w-full rounded-xl bg-muted px-3 py-2 text-[14px] outline-none ring-primary focus:ring-2"
+      />
+    </label>
+  );
   const noteForm = (
     <Card className="space-y-2.5">
-      {fields.map(([k, label, req]) => (
-        <label key={k} className="block">
-          <span className="text-[13px] font-semibold text-primary-deep">
-            {label}
-            {req && <span className="text-destructive"> *</span>}
-          </span>
-          <textarea
-            value={form[k]}
-            onChange={(e) => setForm({ ...form, [k]: e.target.value })}
-            rows={2}
-            className="mt-1 w-full rounded-xl bg-muted px-3 py-2 text-[14px] outline-none ring-primary focus:ring-2"
-          />
-        </label>
-      ))}
+      {(doctorNote
+        ? fields.filter(
+            ([k]) =>
+              k === "serviceDelivered" ||
+              k === "observations" ||
+              k === "followUp" ||
+              k === "escalation",
+          )
+        : fields
+      ).map(([k, label, req]) => area(k, label, req))}
+      <p className="pt-1 text-[13px] font-semibold text-primary-deep">
+        Vitals {vitalsReq && <span className="text-destructive">* (BP and pulse required)</span>}
+      </p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {VITAL_FIELDS.map(([k, label, ph]) => (
+          <label key={k} className="block">
+            <span className="text-[12px] text-muted-foreground">{label}</span>
+            <input
+              value={form.vitals?.[k] ?? ""}
+              inputMode={k === "bp" ? "text" : "decimal"}
+              placeholder={ph}
+              onChange={(e) => {
+                const raw = e.target.value;
+                const v = { ...form.vitals } as Record<string, string | number>;
+                if (!raw) delete v[k];
+                else v[k] = k === "bp" ? raw : Number(raw);
+                setForm({ ...form, vitals: v as Vitals });
+              }}
+              className="h-11 w-full rounded-xl bg-muted px-3 text-[14px] outline-none ring-primary focus:ring-2"
+            />
+          </label>
+        ))}
+      </div>
+      {doctorNote && (
+        <>
+          <p className="pt-2 text-[13px] font-semibold text-primary-deep">Doctor note</p>
+          {(
+            [
+              ["complaint", "Chief complaint", false],
+              ["findings", "Examination findings", false],
+              ["diagnosis", "Diagnosis", true],
+              ["prescription", "Prescription (free text)", true],
+              ["testsOrdered", "Tests ordered", false],
+            ] as const
+          ).map(([k, label, req]) => (
+            <label key={k} className="block">
+              <span className="text-[13px] font-semibold text-primary-deep">
+                {label}
+                {req && <span className="text-destructive"> *</span>}
+              </span>
+              <textarea
+                value={doc[k]}
+                rows={2}
+                onChange={(e) => setForm({ ...form, doctor: { ...doc, [k]: e.target.value } })}
+                className="mt-1 w-full rounded-xl bg-muted px-3 py-2 text-[14px] outline-none ring-primary focus:ring-2"
+              />
+            </label>
+          ))}
+          <label className="block">
+            <span className="text-[13px] font-semibold text-primary-deep">Follow-up date</span>
+            <input
+              type="date"
+              value={doc.followUpDate}
+              onChange={(e) =>
+                setForm({ ...form, doctor: { ...doc, followUpDate: e.target.value } })
+              }
+              className="mt-1 h-11 w-full rounded-xl bg-muted px-3 text-[14px]"
+            />
+          </label>
+          <p className="pt-2 text-[13px] font-semibold text-primary-deep">
+            Structured prescription (creates patient reminders)
+          </p>
+          {rx.map((x, i) => (
+            <div key={i} className="space-y-2 rounded-xl bg-muted p-3">
+              <div className="grid grid-cols-2 gap-2">
+                {(["medicine", "strength", "dose", "instructions"] as const).map((k) => (
+                  <input
+                    key={k}
+                    value={x[k]}
+                    placeholder={
+                      {
+                        medicine: "Medicine",
+                        strength: "Strength e.g. 500 mg",
+                        dose: "Dose e.g. 1 tablet",
+                        instructions: "Instructions",
+                      }[k]
+                    }
+                    aria-label={k}
+                    onChange={(e) =>
+                      setRx(rx.map((y, j) => (j === i ? { ...y, [k]: e.target.value } : y)))
+                    }
+                    className="h-10 w-full rounded-lg bg-surface px-2 text-[13px]"
+                  />
+                ))}
+                <select
+                  value={x.frequency}
+                  aria-label="Frequency"
+                  onChange={(e) =>
+                    setRx(
+                      rx.map((y, j) =>
+                        j === i ? { ...y, frequency: e.target.value as RxFrequency } : y,
+                      ),
+                    )
+                  }
+                  className="h-10 rounded-lg bg-surface px-2 text-[13px]"
+                >
+                  {(Object.keys(RX_TIMES) as RxFrequency[]).map((f) => (
+                    <option key={f}>{f}</option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={1}
+                  value={x.days}
+                  aria-label="Days"
+                  onChange={(e) =>
+                    setRx(rx.map((y, j) => (j === i ? { ...y, days: Number(e.target.value) } : y)))
+                  }
+                  className="h-10 rounded-lg bg-surface px-2 text-[13px]"
+                />
+              </div>
+              <button
+                onClick={() => setRx(rx.filter((_, j) => j !== i))}
+                className="flex items-center gap-1 text-[12px] font-semibold text-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Remove
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => setRx([...rx, { ...emptyRx }])}
+            className="press flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary"
+          >
+            <Plus className="h-4 w-4" /> Add medicine
+          </button>
+        </>
+      )}
+      <label className="flex items-start gap-2 rounded-xl bg-primary-soft p-3 text-[13px] font-medium text-primary-deep">
+        <input
+          type="checkbox"
+          checked={!!form.signed}
+          onChange={(e) => setForm({ ...form, signed: e.target.checked })}
+          className="mt-0.5 h-4 w-4"
+        />
+        I confirm this note is accurate and I sign it as {pro.name}.{" "}
+        <span className="text-destructive">*</span>
+      </label>
       <p className="text-[12px] text-muted-foreground">
         Record only care within your scope. No independent diagnosis, prescribing or treatment
         changes.
       </p>
     </Card>
   );
+  const unlocked = unlockedFields(r, pro);
 
   return (
     <>
@@ -206,12 +409,58 @@ function RequestDetail() {
             <SectionTitle>Patient information</SectionTitle>
             <Card className="space-y-2">
               <p className="text-[12px] text-muted-foreground">
-                Only what is needed for {r.service}:{" "}
-                {fieldsAllowed.map((f) => FIELD_LABEL[f]).join(", ")}. Every view is logged and
-                visible to the patient.
+                Only what is needed for {r.service}
+                {r.accessGranted &&
+                  ` · ${r.accessLevel === "full" ? "full" : "basic"} access chosen by the patient`}
+                :{" "}
+                {(r.accessGranted ? unlocked : fieldsAllowed).map((f) => FIELD_LABEL[f]).join(", ")}
+                . Every view is logged and visible to the patient.
               </p>
-              {info ? (
-                fieldsAllowed.map((f) => (
+              {!r.accessGranted ? (
+                <div className="space-y-2 rounded-xl bg-muted p-3">
+                  <p className="flex items-center gap-2 text-[13px] font-semibold text-primary-deep">
+                    <KeyRound className="h-4 w-4 text-primary" /> Ask the patient for this booking's
+                    6-digit access code.
+                  </p>
+                  {r.accessLocked ? (
+                    <p className="text-[13px] font-semibold text-destructive">
+                      Locked after 3 wrong codes.
+                    </p>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        value={code}
+                        onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        inputMode="numeric"
+                        placeholder="000000"
+                        aria-label="Access code"
+                        className="h-12 w-full rounded-xl bg-surface px-3 text-center font-display text-[20px] tracking-[0.4em]"
+                      />
+                      <button
+                        onClick={() => {
+                          let err: string | null = null;
+                          act((s, p) => {
+                            const res = tryAccessCode(s.requests, r.id, p, code);
+                            err = res.error;
+                            return { requests: res.list };
+                          });
+                          setMsg(err ? { ok: false, t: err } : { ok: true, t: "Code accepted." });
+                          setCode("");
+                        }}
+                        className="press shrink-0 rounded-xl bg-primary px-4 text-[14px] font-semibold text-primary-foreground"
+                      >
+                        Unlock
+                      </button>
+                    </div>
+                  )}
+                  {!!r.accessAttempts && !r.accessLocked && (
+                    <p className="text-[12px] text-muted-foreground">
+                      {3 - r.accessAttempts} attempt(s) left.
+                    </p>
+                  )}
+                </div>
+              ) : info ? (
+                unlocked.map((f) => (
                   <div key={f}>
                     <p className="text-[12px] font-semibold text-muted-foreground">
                       {FIELD_LABEL[f]}
@@ -319,6 +568,29 @@ function RequestDetail() {
                     <p className="text-[14px] text-foreground">{latest[k]}</p>
                   </div>
                 ))}
+              {latest.vitals && Object.keys(latest.vitals).length > 0 && (
+                <p className="text-[13px] text-foreground">
+                  Vitals:{" "}
+                  {VITAL_FIELDS.filter(([k]) => latest.vitals?.[k] !== undefined)
+                    .map(([k, l]) => `${l} ${latest.vitals?.[k]}`)
+                    .join(" · ")}
+                </p>
+              )}
+              {latest.doctor && (
+                <p className="text-[13px] text-foreground">
+                  Diagnosis: {latest.doctor.diagnosis} · Prescription: {latest.doctor.prescription}
+                </p>
+              )}
+              {latest.rx?.map((x, i) => (
+                <p key={i} className="text-[13px] text-foreground">
+                  Rx: {x.medicine} {x.strength} · {x.dose} · {x.frequency} · {x.days} days
+                </p>
+              ))}
+              {latest.flags?.map((f, i) => (
+                <p key={i} className="flex gap-1 text-[12px] font-semibold text-destructive">
+                  <Flag className="h-3.5 w-3.5" /> Flagged by {f.by}: {f.reason}
+                </p>
+              ))}
               <p className="flex items-center gap-1 pt-1 text-[12px] text-muted-foreground">
                 <FileCheck2 className="h-4 w-4 text-success" />
                 By {latest.submittedBy} · {fmtStamp(latest.submittedAt)}
@@ -334,7 +606,7 @@ function RequestDetail() {
               <PrimaryButton
                 tone="outline"
                 onClick={() => {
-                  setForm({ ...latest });
+                  setForm({ ...latest, signed: false });
                   setAmending(true);
                 }}
               >

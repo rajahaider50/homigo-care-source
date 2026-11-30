@@ -13,7 +13,10 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportAppError } from "../lib/app-error-reporting";
 import { BrandBadge } from "@/components/app/brand-badge";
-import { TabBar } from "@/components/app/shell";
+import { TabBar, hasNav } from "@/components/app/shell";
+import { ReminderAlert } from "@/components/app/reminder-alert";
+import { useLang } from "@/lib/i18n";
+import { useRouterState } from "@tanstack/react-router";
 
 function NotFoundComponent() {
   return (
@@ -109,7 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap",
       },
     ],
   }),
@@ -135,13 +138,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { lang } = useLang();
+  const path = useRouterState({ select: (s) => s.location.pathname }).replace(/\/$/, "") || "/";
+  // Urdu switches the whole page to right-to-left.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+  }, [lang]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="relative mx-auto min-h-screen w-full max-w-[440px] bg-background shadow-float">
+      <div
+        className={`relative mx-auto min-h-screen w-full max-w-[440px] bg-background shadow-float md:max-w-[760px] lg:max-w-none lg:shadow-none ${hasNav(path) ? "lg:ps-[240px]" : ""}`}
+      >
         <Outlet />
         <TabBar />
+        <ReminderAlert />
         <BrandBadge />
       </div>
     </QueryClientProvider>

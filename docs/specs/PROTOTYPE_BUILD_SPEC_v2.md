@@ -14,31 +14,31 @@ Every item below is chosen to support that sentence. Anything that does not, is 
 
 ## 1. What already exists (we keep and reuse it)
 
-| Already in the code | Where | How we use it |
-|---|---|---|
-| Visit cannot close without notes: "service delivered" moves a booking to `notes_required`, and only `submitNotes` closes it | `rules.ts` `markDelivered`, `submitNotes`, `closeRequest` | This is the core demo moment. We keep it unchanged and make the notes richer (WP7). |
-| Notes are versioned; corrections are new versions with a reason | `rules.ts` `amendNotes` | Shows "never silently edited". |
-| Address and patient details revealed only after accept | `pro.requests.$id.tsx` | Kept. |
-| Patient records limited by service; every view logged | `platform.ts` `ACCESS_BY_SERVICE`, `viewPatientInfo`; `PassportPanel` | Kept; WP8 adds the patient-controlled code on top. |
-| Staged verification, admin decision, audit log | `rules.ts` `submitForReview`; `platform.ts` `adminDecide`, `auditEntry` | Upgraded in WP2, WP3, WP5. |
-| Double-accept protection, time-clash check | `rules.ts` `acceptRequest` | Kept. |
-| Rating moderation (hide, never delete), complaints | `platform.ts` | Kept; flagged notes reuse complaints (WP7). |
-| UI kit and mobile shell | `components/app/shell.tsx`, `components/ui/*` | All new screens use these. Same look. |
-| recharts and chart wrapper | `package.json`, `components/ui/chart.tsx` | Vitals graphs (WP7). |
+| Already in the code                                                                                                         | Where                                                                   | How we use it                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Visit cannot close without notes: "service delivered" moves a booking to `notes_required`, and only `submitNotes` closes it | `rules.ts` `markDelivered`, `submitNotes`, `closeRequest`               | This is the core demo moment. We keep it unchanged and make the notes richer (WP7). |
+| Notes are versioned; corrections are new versions with a reason                                                             | `rules.ts` `amendNotes`                                                 | Shows "never silently edited".                                                      |
+| Address and patient details revealed only after accept                                                                      | `pro.requests.$id.tsx`                                                  | Kept.                                                                               |
+| Patient records limited by service; every view logged                                                                       | `platform.ts` `ACCESS_BY_SERVICE`, `viewPatientInfo`; `PassportPanel`   | Kept; WP8 adds the patient-controlled code on top.                                  |
+| Staged verification, admin decision, audit log                                                                              | `rules.ts` `submitForReview`; `platform.ts` `adminDecide`, `auditEntry` | Upgraded in WP2, WP3, WP5.                                                          |
+| Double-accept protection, time-clash check                                                                                  | `rules.ts` `acceptRequest`                                              | Kept.                                                                               |
+| Rating moderation (hide, never delete), complaints                                                                          | `platform.ts`                                                           | Kept; flagged notes reuse complaints (WP7).                                         |
+| UI kit and mobile shell                                                                                                     | `components/app/shell.tsx`, `components/ui/*`                           | All new screens use these. Same look.                                               |
+| recharts and chart wrapper                                                                                                  | `package.json`, `components/ui/chart.tsx`                               | Vitals graphs (WP7).                                                                |
 
 ## 2. Decisions that change v3.0
 
-| Topic | v3.0 / old documents | Decision for the prototype | Why |
-|---|---|---|---|
-| MCQ test | All professionals, 3 phases (70/75/80%) | Same 3 phases for nurses, student nurses AND doctors | Founder decision. Gives every clinician a visible knowledge check. |
-| Video interview | Not in v3.0 | New: nurses and student nurses record or upload a video of up to 2 minutes explaining a type of care to a patient. Not required for doctors. | Shows communication and bedside manner, which an MCQ cannot. A strong demo moment. |
-| Student nurses | Founder diagram allowed fast-track approval while the verification letter was pending | No go-live before every document is verified. Supervised services only. Always labelled "Student Nurse (supervised)". | A fast-track contradicts "credibility first". Judges will ask. |
-| Nurse types | Nurse "levels" (Student, Graduate, RN, Specialist, LHV) in the diagram vs service types in v3.0 | Use v3.0 service types as roles: Home Visit, Dedicated, Hospital Companion, Hospital Navigator; plus Student Nurse. Levels are not built. | One consistent story. Matches the founder's "role-specific profile" request. |
-| Doctor types | Diagram has 4 levels | General Physician and Specialist only (v3.0) | House Officer and Medical Officer have no rules or prices yet. |
-| Registering bodies | v3.0 says PMC | Use PMDC for doctors and PNC for nurses; confirm against each person's actual certificate | The founder's own diagram uses PMDC; PMC was replaced. Do not state a wrong body on stage. |
-| Hospital Companion / Navigator | Care Support Worker diagram: non-clinical, Matric allowed, no PNC | Keep them as NURSE roles with PNC (v3.0) | Their duties include tracking medication and speaking to doctors. Documents must match the duties. |
-| Q&A community | Not in v3.0 | Not built. Roadmap slide. | High effort, low credibility gain. |
-| Badges | v3.0 "Top Rated"; older doc "Excellence" | Certified (all phases passed), Excellence (every phase at least 85%), Elite (every phase at least 95%) | These can be computed from test scores today. "Top Rated" needs ratings volume. |
+| Topic                          | v3.0 / old documents                                                                            | Decision for the prototype                                                                                                                   | Why                                                                                                |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| MCQ test                       | All professionals, 3 phases (70/75/80%)                                                         | Same 3 phases for nurses, student nurses AND doctors                                                                                         | Founder decision. Gives every clinician a visible knowledge check.                                 |
+| Video interview                | Not in v3.0                                                                                     | New: nurses and student nurses record or upload a video of up to 2 minutes explaining a type of care to a patient. Not required for doctors. | Shows communication and bedside manner, which an MCQ cannot. A strong demo moment.                 |
+| Student nurses                 | Founder diagram allowed fast-track approval while the verification letter was pending           | No go-live before every document is verified. Supervised services only. Always labelled "Student Nurse (supervised)".                        | A fast-track contradicts "credibility first". Judges will ask.                                     |
+| Nurse types                    | Nurse "levels" (Student, Graduate, RN, Specialist, LHV) in the diagram vs service types in v3.0 | Use v3.0 service types as roles: Home Visit, Dedicated, Hospital Companion, Hospital Navigator; plus Student Nurse. Levels are not built.    | One consistent story. Matches the founder's "role-specific profile" request.                       |
+| Doctor types                   | Diagram has 4 levels                                                                            | General Physician and Specialist only (v3.0)                                                                                                 | House Officer and Medical Officer have no rules or prices yet.                                     |
+| Registering bodies             | v3.0 says PMC                                                                                   | Use PMDC for doctors and PNC for nurses; confirm against each person's actual certificate                                                    | The founder's own diagram uses PMDC; PMC was replaced. Do not state a wrong body on stage.         |
+| Hospital Companion / Navigator | Care Support Worker diagram: non-clinical, Matric allowed, no PNC                               | Keep them as NURSE roles with PNC (v3.0)                                                                                                     | Their duties include tracking medication and speaking to doctors. Documents must match the duties. |
+| Q&A community                  | Not in v3.0                                                                                     | Not built. Roadmap slide.                                                                                                                    | High effort, low credibility gain.                                                                 |
+| Badges                         | v3.0 "Top Rated"; older doc "Excellence"                                                        | Certified (all phases passed), Excellence (every phase at least 85%), Elite (every phase at least 95%)                                       | These can be computed from test scores today. "Top Rated" needs ratings volume.                    |
 
 ## 3. Real-data rules (privacy and credibility)
 
@@ -52,16 +52,16 @@ Every item below is chosen to support that sentence. Anything that does not, is 
 
 ## 4. Demo cast (who is real, who is fictional)
 
-| Account | Real or fictional | Created by |
-|---|---|---|
-| Nurse A (Home Visit / Dedicated) | Real, consented | Entered live on the device through the Get Verified screens |
-| Student nurse | Real, consented | Same |
-| Doctor (GP) | Real, consented | Same |
-| Clinic | Real, consented | Admin "Add facility" form |
-| Hospital | Real, consented | Admin "Add facility" form |
-| Lab, pharmacy, equipment provider | Fictional demo partners in seed data | `seed.ts` |
-| Patient and family | Fictional | `seed.ts` |
-| Seed professionals (Ayesha, Fatima, Hina, Bilal) | Fictional; moved to Islamabad/Rawalpindi | `seed.ts` |
+| Account                                          | Real or fictional                        | Created by                                                  |
+| ------------------------------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
+| Nurse A (Home Visit / Dedicated)                 | Real, consented                          | Entered live on the device through the Get Verified screens |
+| Student nurse                                    | Real, consented                          | Same                                                        |
+| Doctor (GP)                                      | Real, consented                          | Same                                                        |
+| Clinic                                           | Real, consented                          | Admin "Add facility" form                                   |
+| Hospital                                         | Real, consented                          | Admin "Add facility" form                                   |
+| Lab, pharmacy, equipment provider                | Fictional demo partners in seed data     | `seed.ts`                                                   |
+| Patient and family                               | Fictional                                | `seed.ts`                                                   |
+| Seed professionals (Ayesha, Fatima, Hina, Bilal) | Fictional; moved to Islamabad/Rawalpindi | `seed.ts`                                                   |
 
 ---
 
@@ -74,12 +74,14 @@ Each package states: WHY, WHAT WE BUILD, SCREENS, DATA, RULES, FILES, DONE WHEN.
 **Why.** Everything else needs somewhere to store files and a way to recover from a bad rehearsal.
 
 **What we build.**
+
 - Bump the storage key `homigo-care-v2` to `homigo-care-v3`, so old browser state is ignored.
 - `resetDemo()` in the store restores the seed state. Wired to a "Reset demo data" link on the landing page and in Settings, behind a confirm dialog that says real data on this device will be erased.
 - IndexedDB helper for files (documents, photos, interview videos), since localStorage cannot hold them. If IndexedDB is unavailable, keep files in memory for the session and show a small notice.
 - New state arrays: `facilities`, `orders`, `incidents`.
 
 **Data.**
+
 ```ts
 // src/lib/pro/blobs.ts
 export async function putBlob(id: string, file: Blob): Promise<void>;
@@ -98,10 +100,12 @@ export async function deleteBlob(id: string): Promise<void>;
 **Why.** The founder asked for it, and first impressions matter in a pitch hall. It also states the three promises: professional, verified, safe.
 
 **What we build.** New route `/welcome`:
+
 1. Splash: teal gradient, logo, "Because Care Begins at Home", loading dots, 2 seconds.
 2. Onboarding 1, "Professional Home Care": "Book verified nurses and doctors to come to your home."
 3. Onboarding 2, "Verified & Trusted Professionals": "Every nurse and doctor is document-checked and tested before joining."
 4. Onboarding 3, "Your Safety is Our Priority": "Notes are mandatory, records are patient-controlled, and SOS is always one press away." Button: Get Started.
+
 - Progress dots, Skip (top right), Next.
 - First visit (flag in localStorage) redirects `/` to `/welcome`; afterwards `/` shows the panel chooser as today.
 
@@ -118,27 +122,32 @@ export async function deleteBlob(id: string): Promise<void>;
 **What we build.**
 
 Roles:
+
 ```ts
 type ProRole =
-  | "Home Visit Nurse" | "Dedicated Nurse"
-  | "Hospital Companion Nurse" | "Hospital Navigator Nurse"
+  | "Home Visit Nurse"
+  | "Dedicated Nurse"
+  | "Hospital Companion Nurse"
+  | "Hospital Navigator Nurse"
   | "Student Nurse"
-  | "General Physician" | "Specialist Doctor";
+  | "General Physician"
+  | "Specialist Doctor";
 ```
 
 Document lists (`DOC_LISTS[role]`, from v3.0 section 2.3, plus the student list from the founder's diagram):
 
-| Role | Documents |
-|---|---|
+| Role                                      | Documents                                                                                                                                                                                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Home Visit, Dedicated, Hospital Companion | CNIC (both sides), PNC registration certificate, nursing degree or diploma, experience letter, character certificate, profile photo, hospital/clinic affiliation proof (with NOC if employed), specialization certificates (optional) |
-| Hospital Navigator | Same, but a nursing or healthcare-administration degree and experience in hospital or navigation roles |
-| Student Nurse | CNIC, student ID, university bonafide certificate, semester transcript (5th semester or above), verification letter from nursing superintendent or head nurse, profile photo |
-| General Physician | CNIC, PMDC certificate, MBBS, experience letters, character certificate, photo, affiliation proof |
-| Specialist Doctor | GP list plus specialization degree (FCPS, MRCP, MS or equivalent) |
+| Hospital Navigator                        | Same, but a nursing or healthcare-administration degree and experience in hospital or navigation roles                                                                                                                                |
+| Student Nurse                             | CNIC, student ID, university bonafide certificate, semester transcript (5th semester or above), verification letter from nursing superintendent or head nurse, profile photo                                                          |
+| General Physician                         | CNIC, PMDC certificate, MBBS, experience letters, character certificate, photo, affiliation proof                                                                                                                                     |
+| Specialist Doctor                         | GP list plus specialization degree (FCPS, MRCP, MS or equivalent)                                                                                                                                                                     |
 
 Verification steps for the applicant: 1 Credentials, 2 Experience and affiliation, 3 Knowledge test, 4 Video interview (nurses and student nurses only), 5 Admin review.
 
 Role-specific profile layouts (own profile and public profile):
+
 - Home Visit Nurse: services, areas covered, typical visit length.
 - Dedicated Nurse: shift lengths (8, 12, 24 hours), overnight availability.
 - Hospital Companion: hospitals worked in, ward experience, shift availability.
@@ -148,19 +157,29 @@ Role-specific profile layouts (own profile and public profile):
 - Specialist: specialization, degree, consultation types.
 
 **Data.**
+
 ```ts
 interface RegisterCheck {
   source: "PNC" | "PMDC" | "HEC" | "HEALTHCARE_COMMISSION";
-  number: string;               // stored, displayed masked in part
+  number: string; // stored, displayed masked in part
   result: "match" | "no_match";
-  checkedBy: string; checkedAt: string; note?: string;
+  checkedBy: string;
+  checkedAt: string;
+  note?: string;
 }
 interface CredentialDoc {
-  id: string; name: string; issuer: string; kind: "credential" | "employment";
+  id: string;
+  name: string;
+  issuer: string;
+  kind: "credential" | "employment";
   status: "missing" | "uploaded" | "checking" | "verified" | "rejected";
-  fileName?: string; blobId?: string; uploadedAt?: string;
-  expiresAt?: string; rejectReason?: string;
-  verifiedBy?: string; verifiedAt?: string;
+  fileName?: string;
+  blobId?: string;
+  uploadedAt?: string;
+  expiresAt?: string;
+  rejectReason?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
   registerCheck?: RegisterCheck;
 }
 interface Professional {
@@ -168,7 +187,7 @@ interface Professional {
   photoBlobId?: string;
   registrationNo?: string;
   affiliation?: { name: string; department?: string };
-  roleDetails?: Record<string, string>;     // semester, supervisor, shift lengths, etc.
+  roleDetails?: Record<string, string>; // semester, supervisor, shift lengths, etc.
 }
 ```
 
@@ -186,11 +205,11 @@ interface Professional {
 
 **What we build.**
 
-| Phase | Content | Questions | Pass mark |
-|---|---|---|---|
-| 1 Basic Knowledge | Role fundamentals (nurse bank or doctor bank) | 8 | 70% |
-| 2 Practical Scenarios | Realistic home-visit situations | 8 | 75% |
-| 3 Ethics and Homigo Standards | Consent, privacy, scope, safety rules | 8 | 80% |
+| Phase                         | Content                                       | Questions | Pass mark |
+| ----------------------------- | --------------------------------------------- | --------- | --------- |
+| 1 Basic Knowledge             | Role fundamentals (nurse bank or doctor bank) | 8         | 70%       |
+| 2 Practical Scenarios         | Realistic home-visit situations               | 8         | 75%       |
+| 3 Ethics and Homigo Standards | Consent, privacy, scope, safety rules         | 8         | 80%       |
 
 - Two question banks: `NURSE_BANK` (all nurse types and student nurses) and `DOCTOR_BANK`. Phase 3 is shared. Student nurses use the nurse bank; phase 2 scenarios for students emphasise working under supervision.
 - Phase 2 unlocks after Phase 1; Phase 3 after Phase 2.
@@ -201,14 +220,18 @@ interface Professional {
 - Question content is drafted as a separate file (`question-banks.md`) for your clinical review before it is put in code. Wrong medical questions would damage credibility, so a nurse or doctor on your team should check them.
 
 **Data.**
+
 ```ts
 interface PhaseResult {
   phase: 1 | 2 | 3;
-  attempts: { score: number; at: string }[];   // score 0..1
+  attempts: { score: number; at: string }[]; // score 0..1
   passed: boolean;
   nextAttemptAt?: string;
 }
-interface Assessment { phases: PhaseResult[]; badge?: "Certified" | "Excellence" | "Elite"; }
+interface Assessment {
+  phases: PhaseResult[];
+  badge?: "Certified" | "Excellence" | "Elite";
+}
 ```
 
 **Files.** `rules.ts` (`MCQ` replaced by banks, `submitAssessment`, `stepState`), `upload.tsx`, `seed.ts` (seed assessments for approved professionals), `src/test/pro-verification.test.ts` (update).
@@ -222,6 +245,7 @@ interface Assessment { phases: PhaseResult[]; badge?: "Certified" | "Excellence"
 **Why.** An MCQ shows knowledge, but patients are won by how a nurse explains care. This is a feature no one else in the hall will have, and it uses the founder's own idea.
 
 **What we build.** Step 4 in Get Verified for every nurse role and for student nurses:
+
 - Prompt on screen: "In up to 2 minutes, explain to a patient how you would carry out [care type]." The care type is chosen from their services (for example injection, wound dressing, vitals check).
 - Two ways to submit: record in the browser, or upload a video file.
 - Duration is read from the video; anything over 120 seconds is rejected with a clear message. Under 20 seconds is also rejected ("too short to review").
@@ -229,14 +253,22 @@ interface Assessment { phases: PhaseResult[]; badge?: "Certified" | "Excellence"
 - Admin plays the video and scores a rubric (WP5).
 
 **Data.**
+
 ```ts
 interface Interview {
-  prompt: string; careType: string;
-  blobId: string; durationSec: number; submittedAt: string;
+  prompt: string;
+  careType: string;
+  blobId: string;
+  durationSec: number;
+  submittedAt: string;
   review?: {
-    clarity: 1|2|3|4|5; accuracy: 1|2|3|4|5;
-    empathy: 1|2|3|4|5; professionalism: 1|2|3|4|5;
-    note: string; by: string; at: string;
+    clarity: 1 | 2 | 3 | 4 | 5;
+    accuracy: 1 | 2 | 3 | 4 | 5;
+    empathy: 1 | 2 | 3 | 4 | 5;
+    professionalism: 1 | 2 | 3 | 4 | 5;
+    note: string;
+    by: string;
+    at: string;
   };
 }
 ```
@@ -256,6 +288,7 @@ interface Interview {
 **Why.** This is where credibility becomes visible. Today an admin approves the whole application with one button and every document is silently marked verified. The demo needs to show each document being checked.
 
 **What we build** (`admin.verify.tsx`):
+
 - Queue ordered by waiting time, with colour bands: green under 24 hours, amber 24 to 72 hours, red over 72 hours (the v3.0 bands).
 - Applicant screen with five panels:
   1. Documents: each document opens a preview (image or PDF from IndexedDB); buttons Approve and Reject (reason required); expiry date field; status chip.
@@ -280,6 +313,7 @@ interface Interview {
 **Why.** The patient is the one who needs to see the credibility. Today booking shows only a "Verified" badge and stars. This package turns the admin's work into something the patient can read.
 
 **What we build.** A `CredentialCard` component and a public profile route `/professional/$id`:
+
 - Photo, name, role label (Student Nurse shows "supervised").
 - Badges (Certified, Excellence, Elite).
 - "Verified by Homigo Care on [date]".
@@ -305,34 +339,53 @@ Used in `book.tsx` (replaces the plain badge), `services.tsx`, and booking scree
 **What we build.**
 
 Notes (templates by role):
+
 - Nurse note: service delivered, observations, procedures, patient response, follow-up, escalation (existing), plus vitals (BP, temperature, sugar, oxygen, pulse), medicines administered, supplies used, and a "signed" confirmation.
 - Doctor note: chief complaint, examination findings, diagnosis, prescription, tests ordered, follow-up date, signed.
 
 Validation:
+
 - Always required: service delivered, observations (existing), and the signature confirmation.
 - Vitals required for Vitals check, Injection and IV drip.
 - Doctor: diagnosis and prescription required for a doctor consultation.
 - The close-lock is unchanged: no note, no completion.
 
 Health Passport (`/file`), rebuilt from real data with tabs:
-| Tab | Content |
-|---|---|
-| Overview | Health ID, blood group, allergies, conditions, current medications, critical alert, emergency contact |
-| Visits | Every submitted note for the selected family member: professional, role, date, version, "Amended" marker, flag button |
-| Documents | Prescriptions and lab reports (from WP10) |
-| Vitals | Graphs from note vitals (blood pressure, sugar, temperature) |
-| Access Log | Who viewed which fields, when, for which booking |
+
+| Tab        | Content                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| Overview   | Health ID, blood group, allergies, conditions, current medications, critical alert, emergency contact                 |
+| Visits     | Every submitted note for the selected family member: professional, role, date, version, "Amended" marker, flag button |
+| Documents  | Prescriptions and lab reports (from WP10)                                                                             |
+| Vitals     | Graphs from note vitals (blood pressure, sugar, temperature)                                                          |
+| Access Log | Who viewed which fields, when, for which booking                                                                      |
 
 - "Flag this note" creates a complaint (`fileComplaint`) and an audit entry. The note is never edited silently.
 - Remove the hardcoded timeline and the `passportName` workaround.
 
 **Data.**
+
 ```ts
-interface Vitals { bp?: string; temp?: number; sugar?: number; spo2?: number; pulse?: number; }
+interface Vitals {
+  bp?: string;
+  temp?: number;
+  sugar?: number;
+  spo2?: number;
+  pulse?: number;
+}
 interface ServiceNote /* existing fields */ {
-  vitals?: Vitals; medicines?: string; supplies?: string; signed: boolean;
-  doctor?: { complaint: string; findings: string; diagnosis: string;
-             prescription: string; testsOrdered?: string; followUpDate?: string };
+  vitals?: Vitals;
+  medicines?: string;
+  supplies?: string;
+  signed: boolean;
+  doctor?: {
+    complaint: string;
+    findings: string;
+    diagnosis: string;
+    prescription: string;
+    testsOrdered?: string;
+    followUpDate?: string;
+  };
   flags?: { by: string; at: string; reason: string }[];
 }
 ```
@@ -348,6 +401,7 @@ interface ServiceNote /* existing fields */ {
 **Why.** The patient should be in control of who sees their records. Today access is automatic once a booking is accepted. The existing `/consent` screen is a static mock whose PIN accepts any four digits, which a curious judge will test.
 
 **What we build.**
+
 - When a booking is accepted, the system creates a 6-digit code for that booking.
 - The patient opens the booking and taps "Reveal code" (confirm step first). The patient also chooses an access level: Basic (allergies and medications) or Full (the fields allowed for that service).
 - The professional must enter the code to open patient information. Three wrong attempts lock access for that booking.
@@ -370,23 +424,33 @@ interface ServiceNote /* existing fields */ {
 **What we build.**
 
 Admin:
+
 - `/admin/facilities`: add or edit a facility by form (name, kind, area, hours, contact, about, services, linked doctors). Real data is entered here on the demo device.
 - Document review for facilities reuses the WP5 component: registration with the healthcare regulator, NTN, business registration, medical director's registration for hospitals.
 - Register check form per facility document, with the same audit trail.
 
 Patient:
+
 - `/facilities` list and `/facilities/$id` profile: verified items with dates, services offered, doctors working there (link to their profile), opening hours.
 - Facility doctors link to the professional profiles from WP6.
 
 Optional if time allows: a simple facility view for the demo clinic and hospital (services list and incoming requests).
 
 **Data.**
+
 ```ts
 interface Facility {
-  id: string; kind: "clinic" | "hospital" | "lab" | "pharmacy" | "equipment";
-  name: string; area: string; hours: string; contact: string; about: string;
-  verification: VerificationStatus; docs: CredentialDoc[];
-  services: string[]; doctorIds: string[];
+  id: string;
+  kind: "clinic" | "hospital" | "lab" | "pharmacy" | "equipment";
+  name: string;
+  area: string;
+  hours: string;
+  contact: string;
+  about: string;
+  verification: VerificationStatus;
+  docs: CredentialDoc[];
+  services: string[];
+  doctorIds: string[];
 }
 ```
 
@@ -402,21 +466,26 @@ interface Facility {
 
 **What we build.** One simple flow each, kept to browse, cart, order, status:
 
-| Service | Catalogue | Special rules |
-|---|---|---|
-| Labs | Tests with prices (e.g. CBC, HbA1c, lipid profile), home collection yes or no | Result appears in the Passport Documents tab and can be shared with a doctor |
-| Pharmacy | Medicines with prices | Prescription-only items need an uploaded prescription or one from a Homigo doctor note; otherwise the order cannot be placed |
-| Equipment | Rental items with per day, week and month rates from v3.0 (wheelchair PKR 300 per day, hospital bed PKR 800 per day, oxygen cylinder, nebulizer) | Delivery and collection status |
+| Service   | Catalogue                                                                                                                                        | Special rules                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Labs      | Tests with prices (e.g. CBC, HbA1c, lipid profile), home collection yes or no                                                                    | Result appears in the Passport Documents tab and can be shared with a doctor                                                 |
+| Pharmacy  | Medicines with prices                                                                                                                            | Prescription-only items need an uploaded prescription or one from a Homigo doctor note; otherwise the order cannot be placed |
+| Equipment | Rental items with per day, week and month rates from v3.0 (wheelchair PKR 300 per day, hospital bed PKR 800 per day, oxygen cylinder, nebulizer) | Delivery and collection status                                                                                               |
 
 Order status steps: placed, confirmed, on the way or collected, delivered or done. Status buttons for the demo sit on the admin or facility view so the presenter can move an order forward. Patient receives a notification at each step.
 
 **Data.**
+
 ```ts
 interface Order {
-  id: string; kind: "lab" | "pharmacy" | "equipment";
-  patientId: string; member: string; facilityId: string;
+  id: string;
+  kind: "lab" | "pharmacy" | "equipment";
+  patientId: string;
+  member: string;
+  facilityId: string;
   items: { name: string; qty: number; price: number }[];
-  rentalDays?: number; prescriptionRef?: string;
+  rentalDays?: number;
+  prescriptionRef?: string;
   status: "placed" | "confirmed" | "in_transit" | "delivered" | "cancelled";
   history: AuditEntry[];
 }
@@ -433,6 +502,7 @@ interface Order {
 **Why.** The founder wants to show how a patient profile, a doctor profile and a nurse profile look.
 
 **What we build.**
+
 - Patient profile (`profile.tsx`): Health ID (`HGC-ISB-2026-xxxxx`), blood group, allergies, chronic conditions, current medications, emergency contact, critical-alert tag, family members with their own passports.
 - Doctor: public profile via WP6, own profile, and the doctor note template in WP7.
 - Nurse: role-specific profile from WP2.
@@ -447,6 +517,7 @@ interface Order {
 **Why.** Small errors destroy credibility in front of local judges: seed data is in Lahore while the market is Islamabad and Rawalpindi; prices fall outside the v3.0 ranges; the council is named wrongly; dead buttons make the app feel fake.
 
 **What we build.**
+
 - `seed.ts`: move to Islamabad and Rawalpindi (areas such as F-10, G-11, Saddar, Bahria Town; hospitals such as PIMS, Polyclinic, Holy Family, Shifa).
 - Prices inside the v3.0 ranges. For example home visit PKR 800 to 1,500 and GP home visit PKR 1,500 to 3,000.
 - "PNMC" becomes "PNC"; doctors use "PMDC".
@@ -469,13 +540,13 @@ interface Order {
 
 ## 6. Schedule
 
-| When | Packages | Checkpoint |
-|---|---|---|
-| Mon night | WP0, WP1, WP2 | Splash and onboarding work; role-specific document lists work |
-| Tue | WP3, WP4, WP5, WP6, start WP7 | A nurse can go through documents, 3 test phases and interview; admin approves per document; credibility card appears |
-| Wed morning | WP7, WP8 | Notes with vitals reach the Passport; access code works |
-| Wed afternoon | WP9, WP10, WP11, WP12 | Facilities, orders, clean-up. Freeze at 6 pm. Enter real data and rehearse on the demo device. |
-| Thu | Pitch | Arrive early; charge the device; test the connection; keep a screen recording as backup |
+| When          | Packages                      | Checkpoint                                                                                                           |
+| ------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Mon night     | WP0, WP1, WP2                 | Splash and onboarding work; role-specific document lists work                                                        |
+| Tue           | WP3, WP4, WP5, WP6, start WP7 | A nurse can go through documents, 3 test phases and interview; admin approves per document; credibility card appears |
+| Wed morning   | WP7, WP8                      | Notes with vitals reach the Passport; access code works                                                              |
+| Wed afternoon | WP9, WP10, WP11, WP12         | Facilities, orders, clean-up. Freeze at 6 pm. Enter real data and rehearse on the demo device.                       |
+| Thu           | Pitch                         | Arrive early; charge the device; test the connection; keep a screen recording as backup                              |
 
 If time runs short, cut in this order: facility view for demo accounts, equipment ordering, access-level choice, family editing, then pharmacy ordering.
 
@@ -494,14 +565,14 @@ If time runs short, cut in this order: facility view for demo accounts, equipmen
 
 ## 8. Risks
 
-| Risk | Plan |
-|---|---|
+| Risk                                                                | Plan                                                                                                                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The code cannot be built or tested in this environment (no network) | Changes are made carefully and reviewed by reading; the Vercel preview build and `bun run test` are the real check. Deploy to a preview branch first. |
-| Too much for three days | Cut order in section 6. WP0 to WP8 are the core. |
-| Browser storage cleared by accident | Do not clear site data; keep a short screen recording of the full demo as a backup. |
-| Phone browsers limit video recording | Upload path must work with the phone camera app. |
-| Wrong medical content in question banks | Clinician review of `question-banks.md` before it goes into code. |
-| A judge asks "is this verification real?" | Say plainly what is real (real documents, real person, real register number) and what is simulated (labelled "Demo"). |
+| Too much for three days                                             | Cut order in section 6. WP0 to WP8 are the core.                                                                                                      |
+| Browser storage cleared by accident                                 | Do not clear site data; keep a short screen recording of the full demo as a backup.                                                                   |
+| Phone browsers limit video recording                                | Upload path must work with the phone camera app.                                                                                                      |
+| Wrong medical content in question banks                             | Clinician review of `question-banks.md` before it goes into code.                                                                                     |
+| A judge asks "is this verification real?"                           | Say plainly what is real (real documents, real person, real register number) and what is simulated (labelled "Demo").                                 |
 
 ## 9. Demo script (about 3 minutes)
 

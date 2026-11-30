@@ -7,7 +7,11 @@ import {
   toMin,
   type Professional,
   type ServiceRequest,
+  approvalBlockers,
+  type CredentialDoc,
   type ProRole,
+  type VerificationStatus,
+  type AuditEntry,
 } from "./rules";
 
 const fail = (m: string): never => {
@@ -59,6 +63,12 @@ export const FIELD_LABEL: Record<RecordField, string> = {
 export interface HealthRecord extends Record<RecordField, string> {
   member: string;
   patientId: string;
+  healthId?: string | undefined;
+  bloodGroup?: string | undefined;
+  relation?: string | undefined;
+  age?: number | undefined;
+  emergencyContact?: string | undefined;
+  criticalAlert?: string | undefined;
 }
 export interface AccessEntry {
   id: string;
@@ -80,7 +90,11 @@ export const ACCESS_BY_SERVICE: Record<string, RecordField[]> = {
   "Hospital Companion Nurse": ["allergies", "conditions", "careInstructions"],
   "Hospital Navigator Nurse": ["conditions", "labs", "discharge"],
   "Physiotherapy session": ["conditions", "careInstructions"],
+  "Supervised wound dressing": ["allergies", "medications", "careInstructions"],
+  "Dedicated nurse shift": ["allergies", "medications", "conditions", "careInstructions"],
+  "Specialist consultation": ["allergies", "medications", "conditions", "labs", "discharge"],
 };
+export const BASIC_FIELDS: RecordField[] = ["allergies", "medications"];
 
 /** Access exists only while this professional is assigned to an active visit. */
 export function allowedFields(r: ServiceRequest, p: Professional): RecordField[] {
@@ -88,13 +102,20 @@ export function allowedFields(r: ServiceRequest, p: Professional): RecordField[]
   if (r.status !== "accepted" && r.status !== "notes_required") return [];
   return ACCESS_BY_SERVICE[r.service] ?? ["allergies"];
 }
+/** Fields the professional can open now: needs the patient's code; level chosen by the patient. */
+export function unlockedFields(r: ServiceRequest, p: Professional): RecordField[] {
+  if (!r.accessGranted || r.accessLocked) return [];
+  const f = allowedFields(r, p);
+  return r.accessLevel === "full" ? f : f.filter((x) => BASIC_FIELDS.includes(x));
+}
 
 export function viewPatientInfo(r: ServiceRequest, p: Professional, records: HealthRecord[]) {
-  const fields = allowedFields(r, p);
-  if (!fields.length)
+  if (!allowedFields(r, p).length)
     fail(
       "You have no active care assignment for this patient, so their records are not available.",
     );
+  const fields = unlockedFields(r, p);
+  if (!fields.length) fail("Enter the patient's access code for this booking first.");
   const rec = records.find((x) => x.member === r.patientName);
   const data = Object.fromEntries(fields.map((f) => [f, rec?.[f] || "Not recorded"])) as Partial<
     Record<RecordField, string>
@@ -295,11 +316,14 @@ export function resolveComplaint(list: Complaint[], id: string, admin: string, o
 
 /* ---------- Admin: verification & accounts ---------- */
 export const ROLE_SERVICES: Record<ProRole, string[]> = {
-  "Registered Nurse": ["Wound dressing", "Injection", "Vitals check", "IV drip"],
-  Doctor: ["Doctor consultation"],
-  Physiotherapist: ["Physiotherapy session"],
+  "Home Visit Nurse": ["Wound dressing", "Injection", "Vitals check", "IV drip"],
+  "Dedicated Nurse": ["Dedicated nurse shift", "Vitals check", "Injection"],
   "Hospital Companion Nurse": ["Hospital Companion Nurse"],
   "Hospital Navigator Nurse": ["Hospital Navigator Nurse"],
+  "Student Nurse": ["Vitals check", "Supervised wound dressing"],
+  "General Physician": ["Doctor consultation"],
+  "Specialist Doctor": ["Specialist consultation", "Doctor consultation"],
+  Physiotherapist: ["Physiotherapy session"],
 };
 export type Decision = "approve" | "more_info" | "reject";
 export function adminDecide(
@@ -313,14 +337,18 @@ export function adminDecide(
     fail("Only applications submitted for review can be decided.");
   const stamp = { reviewedBy: admin, reviewedAt: now(), reviewNote: note };
   if (d === "approve") {
+    const blockers = approvalBlockers(p);
+    if (blockers.length) fail(`Cannot approve yet: ${blockers.join(" ")}`);
     if (!services.length) fail("Choose at least one service the professional may provide.");
+    const allowed = ROLE_SERVICES[p.role];
+    if (services.some((x) => !allowed.includes(x)))
+      fail(`A ${p.role} may only provide: ${allowed.join(", ")}.`);
     return {
       ...p,
       ...stamp,
       verification: "approved",
       approvedServices: services,
       actionNeeded: undefined,
-      docs: p.docs.map((x) => ({ ...x, status: "verified" })),
     };
   }
   if (note.trim().length < 5) fail("Write what the applicant needs to know.");
@@ -453,3 +481,329 @@ export const auditEntry = (by: string, action: string, context: string): AdminAu
   action,
   context,
 });
+
+/* ---------- Facilities: clinics, hospitals and partners (WP9) ---------- */
+export type FacilityKind = "clinic" | "hospital" | "lab" | "pharmacy" | "equipment";
+export interface Facility {
+  id: string;
+  kind: FacilityKind;
+  name: string;
+  area: string;
+  hours: string;
+  contact: string;
+  about: string;
+  verification: VerificationStatus;
+  docs: CredentialDoc[];
+  services: string[];
+  doctorIds: string[];
+  demo?: boolean | undefined;
+  verifiedAt?: string | undefined;
+  verifiedBy?: string | undefined;
+}
+export const FACILITY_DOCS: Record<FacilityKind, Omit<CredentialDoc, "status">[]> = {
+  clinic: [
+    {
+      id: "hcc",
+      name: "Registration with the healthcare regulator",
+      issuer: "Islamabad Healthcare Regulatory Authority / Punjab Healthcare Commission",
+      kind: "credential",
+    },
+    { id: "ntn", name: "NTN certificate", issuer: "FBR", kind: "credential" },
+    {
+      id: "business",
+      name: "Business registration",
+      issuer: "SECP / registrar",
+      kind: "credential",
+    },
+  ],
+  hospital: [
+    {
+      id: "hcc",
+      name: "Registration with the healthcare regulator",
+      issuer: "Islamabad Healthcare Regulatory Authority / Punjab Healthcare Commission",
+      kind: "credential",
+    },
+    { id: "ntn", name: "NTN certificate", issuer: "FBR", kind: "credential" },
+    {
+      id: "business",
+      name: "Business registration",
+      issuer: "SECP / registrar",
+      kind: "credential",
+    },
+    {
+      id: "director",
+      name: "Medical director's PMDC registration",
+      issuer: "PMDC",
+      kind: "credential",
+    },
+  ],
+  lab: [
+    {
+      id: "hcc",
+      name: "Registration with the healthcare regulator",
+      issuer: "Healthcare commission",
+      kind: "credential",
+    },
+    { id: "ntn", name: "NTN certificate", issuer: "FBR", kind: "credential" },
+  ],
+  pharmacy: [
+    {
+      id: "drug",
+      name: "Drug sale licence",
+      issuer: "Provincial drug authority",
+      kind: "credential",
+    },
+    { id: "ntn", name: "NTN certificate", issuer: "FBR", kind: "credential" },
+  ],
+  equipment: [
+    {
+      id: "business",
+      name: "Business registration",
+      issuer: "SECP / registrar",
+      kind: "credential",
+    },
+    { id: "ntn", name: "NTN certificate", issuer: "FBR", kind: "credential" },
+  ],
+};
+export interface FacilityInput {
+  kind: FacilityKind;
+  name: string;
+  area: string;
+  hours: string;
+  contact: string;
+  about: string;
+  services: string[];
+  doctorIds: string[];
+}
+export function saveFacility(list: Facility[], f: FacilityInput, id?: string): Facility[] {
+  if (f.name.trim().length < 3) fail("Enter the facility name.");
+  if (!f.area.trim()) fail("Enter the area.");
+  if (id) {
+    const cur = list.find((x) => x.id === id) ?? fail("Facility not found.");
+    return list.map((x) => (x.id === id ? { ...cur, ...f, name: f.name.trim() } : x));
+  }
+  const nf: Facility = {
+    ...f,
+    id: uid("fac"),
+    name: f.name.trim(),
+    verification: "in_progress",
+    docs: FACILITY_DOCS[f.kind].map((x) => ({ ...x, status: "missing" })),
+  };
+  return [nf, ...list];
+}
+export function facilityBlockers(f: Facility): string[] {
+  const out: string[] = [];
+  const left = f.docs.filter((x) => x.status !== "verified").length;
+  if (left) out.push(`Verify every document (${left} left).`);
+  const reg = f.docs.find((x) => x.id === "hcc" || x.id === "drug" || x.id === "business");
+  if (reg && !reg.registerCheck) out.push("Record the register check.");
+  return out;
+}
+export function decideFacility(f: Facility, approve: boolean, admin: string): Facility {
+  if (approve) {
+    const b = facilityBlockers(f);
+    if (b.length) fail(`Cannot approve yet: ${b.join(" ")}`);
+    return { ...f, verification: "approved", verifiedAt: now(), verifiedBy: admin };
+  }
+  return { ...f, verification: "rejected" };
+}
+
+/* ---------- Orders: labs, pharmacy, equipment (WP10) ---------- */
+export type OrderKind = "lab" | "pharmacy" | "equipment";
+export type OrderStatus = "placed" | "confirmed" | "in_transit" | "delivered" | "cancelled";
+export const ORDER_FLOW: OrderStatus[] = ["placed", "confirmed", "in_transit", "delivered"];
+export interface OrderItem {
+  name: string;
+  qty: number;
+  price: number;
+  ref?: string | undefined;
+}
+export interface Order {
+  id: string;
+  kind: OrderKind;
+  patientId: string;
+  member: string;
+  facilityId: string;
+  items: OrderItem[];
+  rentalDays?: number | undefined;
+  homeCollection?: boolean | undefined;
+  prescriptionRef?: string | undefined;
+  status: OrderStatus;
+  createdAt: string;
+  history: AuditEntry[];
+  remindersSet?: boolean | undefined;
+}
+export interface LabResult {
+  id: string;
+  orderId: string;
+  patientId: string;
+  member: string;
+  test: string;
+  result: string;
+  at: string;
+  sharedWith?: string[] | undefined;
+}
+export interface LabTest {
+  name: string;
+  price: number;
+  homeCollection: boolean;
+  about: string;
+}
+export interface EquipmentItem {
+  name: string;
+  perDay: number;
+  perWeek: number;
+  perMonth: number;
+  about: string;
+}
+/** Cheapest combination of month, week and day rates for a rental period. */
+export function rentalPrice(e: EquipmentItem, days: number) {
+  if (!(days >= 1)) return 0;
+  const months = Math.floor(days / 30);
+  const rest = days % 30;
+  const weeks = Math.floor(rest / 7);
+  const d = rest % 7;
+  const mixed = months * e.perMonth + weeks * e.perWeek + d * e.perDay;
+  const roundUpWeek = months * e.perMonth + (weeks + 1) * e.perWeek;
+  const roundUpMonth = (months + 1) * e.perMonth;
+  return Math.min(mixed, d ? roundUpWeek : mixed, roundUpMonth);
+}
+export interface OrderInput {
+  kind: OrderKind;
+  patientId: string;
+  member: string;
+  facilityId: string;
+  items: OrderItem[];
+  rentalDays?: number;
+  homeCollection?: boolean;
+  prescriptionRef?: string;
+  /** Names of items that need a prescription. */
+  rxOnly?: string[];
+}
+export function placeOrder(i: OrderInput): Order {
+  if (!i.member.trim()) fail("Choose who the order is for.");
+  if (!i.items.length) fail("Your cart is empty.");
+  if (i.items.some((x) => !(x.qty >= 1))) fail("Quantity must be at least 1.");
+  if (i.kind === "equipment" && !(i.rentalDays && i.rentalDays >= 1))
+    fail("Choose how many days you need the equipment.");
+  const needsRx = i.items.filter((x) => i.rxOnly?.includes(x.name));
+  if (needsRx.length && !i.prescriptionRef)
+    fail(
+      `${needsRx.map((x) => x.name).join(", ")} need${needsRx.length > 1 ? "" : "s"} a prescription. Upload one or choose a Homigo doctor's prescription.`,
+    );
+  return {
+    id: uid("ord"),
+    kind: i.kind,
+    patientId: i.patientId,
+    member: i.member,
+    facilityId: i.facilityId,
+    items: i.items,
+    ...(i.rentalDays ? { rentalDays: i.rentalDays } : {}),
+    ...(i.homeCollection !== undefined ? { homeCollection: i.homeCollection } : {}),
+    ...(i.prescriptionRef ? { prescriptionRef: i.prescriptionRef } : {}),
+    status: "placed",
+    createdAt: now(),
+    history: [{ at: now(), by: i.member, action: "Order placed" }],
+  };
+}
+export const orderTotal = (o: Pick<Order, "items">) =>
+  o.items.reduce((a, x) => a + x.price * x.qty, 0);
+export const ORDER_LABEL: Record<OrderKind, Record<OrderStatus, string>> = {
+  lab: {
+    placed: "Placed",
+    confirmed: "Confirmed",
+    in_transit: "Sample collected",
+    delivered: "Result ready",
+    cancelled: "Cancelled",
+  },
+  pharmacy: {
+    placed: "Placed",
+    confirmed: "Confirmed",
+    in_transit: "On the way",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  },
+  equipment: {
+    placed: "Placed",
+    confirmed: "Confirmed",
+    in_transit: "On the way",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  },
+};
+export function advanceOrder(list: Order[], id: string, by: string): Order[] {
+  const o = list.find((x) => x.id === id) ?? fail("Order not found.");
+  const i = ORDER_FLOW.indexOf(o.status);
+  if (i < 0 || i === ORDER_FLOW.length - 1) fail("This order cannot move forward.");
+  const status = ORDER_FLOW[i + 1]!;
+  return list.map((x) =>
+    x.id === id
+      ? {
+          ...x,
+          status,
+          history: [...x.history, { at: now(), by, action: ORDER_LABEL[o.kind][status] }],
+        }
+      : x,
+  );
+}
+export function cancelOrder(list: Order[], id: string, by: string): Order[] {
+  const o = list.find((x) => x.id === id) ?? fail("Order not found.");
+  if (o.status !== "placed" && o.status !== "confirmed")
+    fail("This order can no longer be cancelled.");
+  return list.map((x) =>
+    x.id === id
+      ? {
+          ...x,
+          status: "cancelled" as const,
+          history: [...x.history, { at: now(), by, action: "Cancelled" }],
+        }
+      : x,
+  );
+}
+export function addLabResult(o: Order, test: string, result: string): LabResult {
+  if (o.kind !== "lab") fail("Only lab orders have results.");
+  if (o.status !== "delivered") fail("Mark the result ready first.");
+  if (result.trim().length < 2) fail("Enter the result.");
+  return {
+    id: uid("lr"),
+    orderId: o.id,
+    patientId: o.patientId,
+    member: o.member,
+    test,
+    result: result.trim(),
+    at: now(),
+  };
+}
+
+/* ---------- SOS incidents (WP12) ---------- */
+export interface Incident {
+  id: string;
+  at: string;
+  patientId: string;
+  member: string;
+  requestId?: string | undefined;
+  status: "open" | "resolved";
+  resolvedBy?: string | undefined;
+  resolvedAt?: string | undefined;
+}
+export const raiseIncident = (patientId: string, member: string, requestId?: string): Incident => ({
+  id: uid("sos"),
+  at: now(),
+  patientId,
+  member,
+  ...(requestId ? { requestId } : {}),
+  status: "open",
+});
+export function resolveIncident(list: Incident[], id: string, admin: string): Incident[] {
+  return list.map((x) =>
+    x.id === id ? { ...x, status: "resolved" as const, resolvedBy: admin, resolvedAt: now() } : x,
+  );
+}
+
+/** CNIC is always displayed masked on screen. */
+export const maskCnic = (c?: string) => {
+  const digits = (c ?? "").replace(/\D/g, "");
+  return digits ? `*****-*******-${digits.slice(-1)}` : "Not provided";
+};
+export const maskReg = (n?: string) =>
+  n ? `${"•".repeat(Math.max(0, n.length - 3))}${n.slice(-3)}` : "—";

@@ -1,11 +1,12 @@
-# Haider-Ai Project Notes
+# Homigo Care project rules
 
-- Never rewrite published Git history. Do not force-push, rebase, amend, or squash commits that have already been pushed.
-- Keep the main branch buildable; validate relevant changes before pushing.
-- Do not edit generated files except when regenerating them as part of the task.
-- Keep secrets out of source code, browser bundles, logs, and commits. Use the project's secret store for credentials.
-- Do not change database schema or migrations as part of unrelated UI or branding work.
-- Mobile shell, navigation, cards and controls live in `src/components/app/shell.tsx`; each screen is a TanStack route under `src/routes/`.
-- Patient, professional and admin prototype state is local to this device in `src/lib/pro/store.ts`; do not imply cross-device syncing until an authenticated shared backend is configured.
-- Android packaging uses the checked-in Capacitor project and GitHub Actions workflow; the app loads the published URL from `capacitor.config.json`.
-- The dismissible Homigo Care website badge is `src/components/app/brand-badge.tsx`; preserve its system-browser behavior in the native app.
+This repository is maintained under the Haider-Ai brand. Keep the source, app metadata, documentation, and release artifacts consistent with Homigo Care and Haider-Ai.
+
+- Prototype state lives on the device: `src/lib/pro/store.ts` (localStorage key `homigo-care-v3`); files (documents, photos, videos) in IndexedDB via `src/lib/pro/blobs.ts`. Why: pitch demo runs on one device and real people's data must never reach the repo or the public build.
+- All business rules are pure functions in `src/lib/pro/{rules,platform,medication}.ts` with tests in `src/test/`. Why: rules can move to a server later unchanged.
+- Never write real names, CNICs, registration numbers or document scans into source or `seed.ts`; seed data is fictional (Islamabad/Rawalpindi). Why: the deployed site is public.
+- Admin approval must go through `approvalBlockers` (every document verified individually, register check, 3 test phases, interview for nurse roles). Why: credibility is the core pitch claim.
+- Patient-facing strings go through `useLang().t()` (`src/lib/i18n.ts`); use logical spacing (`ms-`, `me-`, `start-`, `end-`) and `rtl:rotate-180` on direction icons. Why: Urdu switches the page to RTL.
+- UI icons are lucide-react only, never emojis. Why: founder requirement.
+- Layout: phone shell up to 440px, wider on md, and a left sidebar nav on lg (`TabBar`, `Screen` in `components/app/shell.tsx`). Why: must work on phones and desktops.
+- Android: `capacitor.config.json` bundles `build/android-web` (built with `CAPACITOR_BUILD=1`, SPA mode) instead of loading a URL. Why: APK must contain the current app and work offline.
